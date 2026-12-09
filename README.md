@@ -25,4 +25,10 @@ Sin % inventado: se abstiene cuando no hay evidencia. No usa fuentes privadas
 - Corte en el estado actual (decisión del dueño): sin reescribir historia; el motor
   queda intacto en su repo y este producto lo referencia.
 
+## Instrucción del ecosistema (FLUJO DE MEJORA)
+La mejora del motor **se hace y se prueba aquí (Trading Predictive)**. Si es mejor que la
+versión anterior, se **registra** y se **modifica el motor QTE**; luego **QTE baja las
+mejoras a Cereales y Lithium**. Ver instrucción canónica:
+`QTE_PROJECT/docs/INSTRUCCION_MOTOR_Y_VERTICALES.md`.
+
 Modo Beta 1.0 - No calibrado.
