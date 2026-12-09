@@ -1,0 +1,7 @@
+data/*.csv
+*.pkl
+.venv/
+__pycache__/
+*.pdf
+dist/
+node_modules/
