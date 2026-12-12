@@ -1,0 +1,12 @@
+import api from './worker/index.js';
+import {writeFileSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const text=name=>readFileSync('src/'+name,'utf8');
+const read=async name=>(await api.fetch(new Request('https://localhost/api/'+name))).json();
+const flags=await read('version');
+const {q}=await read('last');
+const script=text('app.js').split("fetch('./api/last')")[0].replace(/async function update\(\)[\s\S]*?\n\}/,'function update(){}')+'\ndata='+JSON.stringify({q,open:false,model:null})+';render();';
+const study=text('study.html').replace('href="./"','href="#wallet"');
+const html=text('index.html').replaceAll('./estudio','#study').replace('id="refresh"','hidden id="refresh"').replace('<script src="./app.js"></script>',()=>'<section id="study">'+study.slice(study.indexOf('<main>'),study.indexOf('<script>')).replace('<main>','<main><a style="color:#075a53" href="#wallet">Volver a la cartera</a>')+'</section><style>'+study.split('<style>')[1].split('</style>')[0].replace(/([^{}]+)\{/g,(x,s)=>s.includes('@media')?x:s.split(',').map(t=>'#study '+t).join(',')+'{')+'</style><script>'+script+'\n;(()=>{'+study.split('<script>')[1].split('</script>')[0]+'})();</script>').replace("data.open?'Horario regular de Nueva York':'Fuera del horario regular'","'Simulación histórica'");
+writeFileSync('Trading-Predictive-V12825.html',html);
+writeFileSync('version-v12825.json',JSON.stringify({...flags,modelLoaded:false,entry:'Trading-Predictive-V12825.html',sha256:createHash('sha256').update(html).digest('hex')},null,2)+'\n');

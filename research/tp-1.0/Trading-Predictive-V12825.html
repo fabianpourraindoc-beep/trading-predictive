@@ -1,0 +1,157 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Predictive · QTE V128.25</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f7;color:#162936;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div{width:min(1220px,94%);margin:auto}header{background:#0c2331;color:white}header>div,.row,nav,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px}header>div{min-height:74px}header a{color:#addfd3;text-decoration:none}header strong{font-size:20px;letter-spacing:-.6px}small,.meta,label{font-size:14px;color:#546875}header small{color:#b2c8d2}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid #dae2e8;background:white;border-radius:9px;padding:9px 15px;font-weight:600;font-size:14px}button:hover{border-color:#208b81}button:disabled{opacity:.5;cursor:default}a{color:#00685e}main{padding:25px 0 40px}.tag{background:#183e4a;color:#9af3dc;font-size:13px;padding:5px 10px;border-radius:6px}h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-1px}h2{font-size:19px;letter-spacing:-.4px}h3{font-size:16px}.grid,.assets,.metrics{display:grid;gap:16px;margin:18px 0}.grid{grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr)}.assets{grid-template-columns:repeat(3,1fr)}article,.asset{background:white;border:1px solid #dce3e8;border-radius:15px;padding:21px;min-width:0}.asset{display:flex;align-items:center;text-align:left;gap:13px;padding:16px}.asset[aria-pressed=true]{border-color:#00826f;box-shadow:inset 0 0 0 1px #00826f}.icon{display:grid;place-items:center;border-radius:50%;width:40px;height:40px;color:white;font-size:20px;background:#b9822e;flex:none}.asset:nth-child(2) .icon{background:#2968b0}.asset:nth-child(3) .icon{background:#674d99}.asset .price{margin-left:auto;text-align:right}.asset b{font-size:18px}.asset small{font-weight:400;display:block}.pos{color:#007966}.neg{color:#bb3649}.big{font-size:33px;letter-spacing:-1.4px;font-weight:650}#plot{width:100%;display:block;margin:14px 0 0}.tabs{padding:4px;background:#eef3f5;border-radius:10px;margin:17px 0}.tabs button{flex:1;background:none;border:0;color:#445766}.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #10273619;color:#007966}.tabs #sell[aria-pressed=true]{color:#b83c4b}input,select{width:100%;background:white;border:1px solid #bccbd3;border-radius:8px;padding:10px 12px;margin:6px 0 13px}.primary{background:#007b6b;color:white;border:0;width:100%;font-size:16px;padding:13px}.rule{border-top:1px solid #e4eaed;margin:15px 0}.info{background:#eff7f6;color:#2a5558;padding:12px 15px;border-radius:9px;font-size:14px}.metrics{grid-template-columns:repeat(4,1fr)}.metrics b{display:block;font-size:22px;letter-spacing:-.7px}.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px;text-align:right}td,th{padding:12px 8px;border-bottom:1px solid #e4eaed}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#526976}#feedback{min-height:23px;font-size:14px;padding-top:5px}dialog{border:0;border-radius:16px;max-width:min(410px,92%);color:inherit;padding:26px}dialog::backdrop{background:#112c3e88}dialog p{margin:16px 0}footer{padding:19px 0}#model{margin-top:12px}.link{color:#00685e;padding:4px;border:0}.brand{display:flex;align-items:center;gap:10px}#time{font-size:13px}#mode{margin-bottom:14px}#charttitle{display:flex;align-items:center;gap:8px}#study{margin-top:16px}#market{padding-top:4px}
+@media(max-width:840px){.grid{grid-template-columns:1fr}.asset .icon{display:none}.asset{display:block;padding:12px}.asset .price{text-align:left}.asset small.name{display:none}.assets{gap:7px}.metrics{grid-template-columns:1fr 1fr}header small{display:none}}
+@media(max-width:560px){header strong{font-size:16px}.tag{font-size:12px;padding:4px}.brand{gap:5px}header a{font-size:14px}header>div{gap:5px;min-height:62px}.asset b{font-size:16px}.asset small{font-size:13px}article{padding:15px}.row{flex-wrap:wrap}h1{font-size:22px}main{padding-top:16px}#market{font-size:13px}.metrics b{font-size:18px}button{padding:8px}.big{font-size:29px}}
+header>div{flex-wrap:wrap;padding:10px 0}article a{color:#075a53}</style>
+<header><div><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32"><path d="M3 25V14l6 4v7zm10 0V10l6 3v12zm10 0V6l6-4v23z" fill="#59dec3"/></svg><strong>Trading Predictive</strong><span class="tag">Simulador</span></div><small>QTE V128.25 · Estudio</small><a href="#study">Ver estudio</a></div></header>
+<main><div class="row"><div><h1>Mercado de EE. UU.</h1><div class="meta" id="market">Consultando cotizaciones…</div></div><button hidden id="refresh">Actualizar</button></div>
+<article style="background:#e2f3f0"><div class="row"><strong>QTE V128.25 · Cuarta rueda</strong><a href="#study">Explorar por activo →</a></div><p>Estudio histórico de reactivación · 8 aciertos en 21 propuestas y 39 abstenciones. Sin señales en vivo de esta capa.</p></article><div id="assets" class="assets"></div>
+<div class="grid"><article><div class="row"><h2 id="title">Cotización</h2><small>USD · Serie diaria</small></div><div class="row"><div><span id="price" class="big">—</span> <b id="change"></b></div><small id="state"></small></div>
+<div id="plot"></div><div id="time" class="meta"></div><div class="rule"></div><div class="row"><h3>Referencia V128.13</h3><a href="#study">Estudio V128.25</a></div><div id="model" class="info"></div></article>
+<article><div class="row"><h2>Orden simulada</h2><small id="symbol"></small></div>
+<div class="tabs"><button id="buy" aria-pressed="true">Comprar</button><button id="sell" aria-pressed="false">Vender</button></div>
+<label for="qty">Cantidad de participaciones enteras</label><input id="qty" type="number" value="1" min="1" max="100000" step="1">
+<div class="row"><small>Precio unitario</small><b id="unit">—</b></div><div class="row"><small>Disponible</small><span id="avail"></span><button class="link" id="max">Máximo</button></div><div class="rule"></div>
+<div class="row"><span>Total simulado</span><h2 id="total">—</h2></div><div id="mode" class="meta"></div>
+<button class="primary" id="trade" disabled>Revisar compra</button><div id="feedback" role="status"></div><small>Sin dinero real, comisiones ni conexión a un bróker. Los precios pueden tener demora.</small></article></div>
+<article id="wallet"><div class="row"><h2>Wallet virtual</h2><button id="reset">Reiniciar</button></div>
+<div class="metrics" id="metrics"></div><div class="row"><h3>Posiciones</h3><small>Capital inicial de USD 10.000</small></div><div id="positions" class="scroll"></div><div class="rule"></div>
+<div class="row"><h3>Historial</h3><button id="csv">Descargar CSV</button></div><div class="scroll" id="history"></div></article>
+<footer class="meta">La cartera se guarda solo en este navegador. Los precios de cierre sirven para practicar y no garantizan una ejecución real. Horarios de Nueva York. <a href="#study">Resultados y limitaciones</a></footer></main>
+<dialog id="modal"><h2 id="question"></h2><p id="review"></p><div class="row"><button id="cancel">Cancelar</button><button id="confirm">Confirmar simulación</button></div></dialog>
+<section id="study"><main><a style="color:#075a53" href="#wallet">Volver a la cartera</a><small>ESTUDIO HISTÓRICO · 2012–2024</small>
+<h1>¿Cuándo vuelve el impulso?</h1>
+<p>En 60 episodios, las capas anteriores se abstuvieron. Al tercer cierre observamos si el movimiento había perdido la mitad de su avance y vuelto a superar ese nivel. Evaluamos el sentido del cuarto cierre.</p>
+<article><div class="tabs" id="tabs"></div><div aria-live="polite" id="stats"></div></article>
+<article><h2>Resultados según la fase del movimiento</h2><table><thead><tr><th>Fase</th><th>Casos</th><th>Propuestas</th><th>Aciertos</th></tr></thead>
+<tbody id="phases"></tbody></table><p>Los dos aciertos de la rama de reactivación ocurrieron en episodios que ya tenían un acierto previo.</p></article>
+<article><h2>Cómo interpretar el ensayo</h2>
+<p>La referencia original acertó 178 de 293 primeras ruedas. Al ofrecer varias oportunidades, 200 episodios tuvieron algún acierto en hasta cuatro horizontes. Esa cifra no mide la precisión de una predicción individual.</p>
+<p>El control de evidencia previa no aprobó ninguna propuesta de cuarta rueda. Esta versión se muestra para investigación. No emite órdenes ni modifica la cartera virtual.</p><small>QTE V128.25 · d36b191 · GLD / SPY / TLT</small></article></main>
+</section><style>#study 
+*{box-sizing:border-box}#study body{margin:0;background:#f1f5f6;color:#142c39;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}#study 
+main,#study nav{max-width:1000px;padding:18px 5%;margin:auto}#study header{background:#0b2634;color:white}#study nav,#study .tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#study nav{justify-content:space-between}#study a{color:#96efdf}#study h1{font-size:clamp(27px,4vw,42px);margin:6px 0;letter-spacing:-.035em}#study h2{font-size:19px}#study small{font-weight:650;color:#476675}#study article{border:1px solid #d6e3e8;background:white;border-radius:16px;padding:20px;margin:16px 0}#study button{border:1px solid #b1c8ce;border-radius:20px;padding:9px 17px;color:#183340;background:white;cursor:pointer;font-weight:700}#study button[aria-pressed=true]{background:#075a53;color:white}#study 
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}#study .grid b{display:block;font-size:31px;color:#075a53}#study 
+.bar{display:flex;height:14px;overflow:hidden;border-radius:20px;background:#e0e9ed;margin:18px 0}#study .bar i:first-child{background:#058579}#study .bar i:last-child{background:#b65531}#study table{border-collapse:collapse;width:100%}#study td,#study th{text-align:right;padding:10px 4px;border-bottom:1px solid #e0e9ed}#study td:first-child,#study th:first-child{text-align:left}
+@media(max-width:600px){#study .grid{grid-template-columns:repeat(2,1fr)}#study article{padding:13px}#study table{font-size:13px}#study button{padding:8px 11px}}
+</style><script>'use strict';
+const $=id=>document.getElementById(id), names={GLD:'SPDR Gold Shares',SPY:'SPDR S&P 500',TLT:'iShares 20+ Year Treasury'},tickers=Object.keys(names);
+const usd=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'USD'}),pct=n=>(n>0?'+':'')+n.toFixed(2)+'%',fmt=t=>new Date(t*1000).toLocaleString('es-AR',{timeZone:'America/New_York',dateStyle:'short',timeStyle:'short'})+' ET';
+const key='qte.paper.v12813',initial=1000000;
+let disconnected=false,data,s='GLD',buy=true,updating=false,lock=null,orders=[],error=false;
+const cents=a=>Math.round(data.q[a].price*100);
+function account(list){
+ const pos=Object.fromEntries(tickers.map(a=>[a,{n:0,cost:0}]));
+ let cash=initial,realized=0;
+ for(const t of list){
+  const p=pos[t.a],v=t.n*t.price;
+  if(!p||![t.n,t.price,v].every(x=>Number.isSafeInteger(x)&&x>0)||typeof t.buy!=='boolean')throw Error('Orden inválida');
+  if(t.buy){
+   if(v>cash)throw Error('Saldo insuficiente');
+   cash-=v;p.n+=t.n;p.cost+=v;
+  }else{
+   if(t.n>p.n)throw Error('Posición insuficiente');
+   const cost=Math.round(p.cost*t.n/p.n);
+   realized+=v-cost;cash+=v;p.n-=t.n;p.cost-=cost;
+  }
+ }
+ return {pos,cash,realized};
+}
+const load=()=>JSON.parse(localStorage.getItem(key)||'[]');
+const table=(head,rows,empty)=>rows.length?'<table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="meta">'+empty+'</p>';
+function wallet(){
+ const {cash,pos,realized}=account(orders);
+ let invested=0;
+ const rows=tickers.filter(a=>pos[a].n).map(a=>{
+  const p=pos[a],v=cents(a)*p.n;invested+=v;
+  return [a,p.n,usd(p.cost/p.n),usd(cents(a)),usd(v),usd(v-p.cost)];
+ });
+ $('metrics').innerHTML=[['Patrimonio',cash+invested],['Efectivo',cash],['Valor en activos',invested],['Resultado total',cash+invested-initial]].map(([k,v])=>'<div><small>'+k+'</small><b>'+usd(v)+'</b></div>').join('');
+ $('positions').innerHTML=table(['Activo','Cantidad','Costo medio','Precio','Valor','Resultado abierto'],rows,'Todavía no hay posiciones.')+'<small>Resultado realizado '+usd(realized)+'</small>';
+ $('history').innerHTML=table(['Hora ET','Operación','Activo','Unidades','Precio','Total','Precio de referencia'],orders.slice().reverse().map(t=>[fmt(t.at),t.buy?'Compra':'Venta',t.a,t.n,usd(t.price),usd(t.n*t.price),fmt(t.time)]),'Las operaciones confirmadas se registran aquí.');
+ $('csv').disabled=!orders.length;
+}
+function chart(daily){
+ if(daily.length<2){$('plot').innerHTML='<p class="info">Cierre de respaldo. Falta conectar la serie de mercado para mostrar el gráfico.</p>';return}
+ const prices=daily.map(r=>r[1]),low=Math.min(...prices),high=Math.max(...prices),range=high-low||1;
+ const coords=prices.map((p,i)=>[9+568*i/(prices.length-1),165-144*(p-low)/range]);
+ const path='M'+coords.map(r=>r.join(',')).join(' L'),date=d=>d.slice(8)+'/'+d.slice(5,7);
+ $('plot').innerHTML='<svg viewBox="0 0 655 202" width="100%" role="img" aria-label="Cierres diarios en dólares"><defs><linearGradient id="grad" x2="0" y2="1"><stop stop-color="#21b697" stop-opacity=".26"/><stop offset="1" stop-color="#21b697" stop-opacity=".01"/></linearGradient></defs>'+[0,.5,1].map(v=>'<path d="M9 '+(165-v*144)+'h568" stroke="#dde6e9" stroke-dasharray="5 4"/><text x="586" y="'+(170-v*144)+'" fill="#546875" font-size="15">'+(low+range*v).toFixed(2)+'</text>').join('')+'<path d="'+path+' L577 176H9Z" fill="url(#grad)"/><path d="'+path+'" stroke="#008570" fill="none" stroke-width="3"/>'+coords.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i===prices.length-1?5:3)+'" fill="#008570"><title>'+daily[i][0]+' · '+usd(Math.round(prices[i]*100))+'</title></circle>').join('')+[0,Math.floor(prices.length/2),prices.length-1].map(i=>'<text x="'+Math.max(2,coords[i][0]-21)+'" y="197" font-size="16" fill="#546875">'+date(daily[i][0])+'</text>').join('')+'</svg>';
+}
+function status(q){
+ if(disconnected)return "Referencia sin conexión";if(!q.network)return q.source==='Stock Analysis'?'Cierre guardado':'Precio anterior guardado';
+ if(q.source==='Stock Analysis')return 'Cierre publicado';
+ if(!data.open)return 'Último precio';
+ return Date.now()/1000-q.time<120?'Precio recibido':'Precio demorado';
+}
+function order(){
+ if(!data)return;
+ const {pos,cash}=account(orders),n=Number($('qty').value),q=data.q[s];
+ $('unit').textContent=usd(cents(s));$('avail').textContent=buy?usd(cash):pos[s].n+' unidades';
+ $('total').textContent=Number.isSafeInteger(n)&&n>0?usd(n*cents(s)):'—';
+ $('mode').textContent=status(q)+' · '+fmt(q.time);
+ $('buy').setAttribute('aria-pressed',buy);$('sell').setAttribute('aria-pressed',!buy);
+ $('trade').textContent=buy?'Revisar compra':'Revisar venta';
+ const msg=error?'No se puede guardar la cartera en este navegador.':!Number.isSafeInteger(n)||n<=0?'Ingresá una cantidad entera positiva.':buy&&n*cents(s)>cash?'Saldo insuficiente.':!buy&&n>pos[s].n?'No tenés esa cantidad.':'';
+ $('trade').disabled=!!msg;$('feedback').textContent=msg;
+}
+function render(){
+ const q=data.q[s],model=data.model;
+ $('market').textContent=('Simulación histórica')+' · '+(tickers.some(a=>data.q[a].network)?'Consulta '+fmt(data.at):'Sin cotización online · Referencias guardadas');
+ $('assets').innerHTML=tickers.map(a=>{
+ const r=data.q[a],c=100*(r.price/r.prev-1);
+ return '<button class="asset" aria-pressed="'+(a===s)+'" data-a="'+a+'"><span class="icon">'+a[0]+'</span><div><b>'+a+'</b><small class="name">'+names[a]+'</small></div><div class="price"><b>'+usd(cents(a))+'</b><small class="'+(c>=0?'pos':'neg')+'">'+pct(c)+'</small></div></button>';
+ }).join('');
+ $('symbol').textContent=s;$('title').textContent=s+' · '+names[s];$('price').textContent=usd(cents(s));
+ $('state').textContent=status(q);$('time').textContent=q.source+' · '+fmt(q.time)+' · Serie diaria';
+ const c=100*(q.price/q.prev-1);$('change').textContent=pct(c);$('change').className=c>=0?'pos':'neg';chart(q.daily);
+ $('model').textContent=!model?'Sin lectura hasta contar con cierres comparables de los tres activos.':!model.p?'Sin señal al '+model.date+'. Ningún salto alcanzó el 2 % al cierre.':model.a!==s?'El salto más grande al '+model.date+' corresponde a '+model.a+'. Solo se evalúa un activo por fecha.':model.date+' · Estimación para la rueda siguiente · '+['Baja','Estabilidad','Suba'].map((k,i)=>k+' '+(100*model.p[i]).toFixed(1)+' %').join(' · ')+' · Sin calibrar';
+ wallet();order();
+}
+function update(){}
+$('assets').onclick=e=>{const b=e.target.closest('button');if(b){s=b.dataset.a;render()}};
+$('buy').onclick=()=>{buy=true;order()};$('sell').onclick=()=>{buy=false;order()};
+$('qty').oninput=order;
+$('max').onclick=()=>{const a=account(orders);$('qty').value=buy?Math.floor(a.cash/cents(s)):a.pos[s].n;order()};
+$('refresh').onclick=update;
+$('trade').onclick=()=>{
+ const q=data.q[s];
+ lock={a:s,n:Number($('qty').value),buy,price:cents(s),time:q.time,source:q.source,mode:status(q)};
+ $('question').textContent=buy?'Confirmar compra virtual':'Confirmar venta virtual';
+ $('review').textContent=lock.n+' × '+s+' a '+usd(lock.price)+' por '+usd(lock.price*lock.n)+'. '+lock.mode+' de '+q.source+' del '+fmt(q.time)+'. Solo simulación.';
+ $('confirm').textContent='Confirmar simulación';$('modal').showModal();
+};
+$('reset').onclick=()=>{lock=null;$('question').textContent='¿Reiniciar la cartera?';$('review').textContent='Se borrarán las posiciones y el historial de este navegador. Volverás a USD 10.000 virtuales.';$('confirm').textContent='Reiniciar';$('modal').showModal()};
+$('cancel').onclick=()=>$('modal').close();
+$('confirm').onclick=async()=>{
+ $('modal').close();const t=lock;
+ function execute(){
+  if(t&&(t.mode!==status(data.q[t.a])||t.price!==cents(t.a)||t.time!==data.q[t.a].time))throw Error('Cambió la referencia. Revisá la orden otra vez.');
+  const next=t?[...load(),{...t,at:Date.now()/1000}]:[];
+  account(next);localStorage.setItem(key,JSON.stringify(next));orders=next;render();
+  $('feedback').textContent=t?'Operación registrada en tu wallet.':'Cartera reiniciada.';
+ }
+ try{if(navigator.locks)await navigator.locks.request(key,execute);else execute()}catch(e){$('feedback').textContent=e.message}
+};
+$('csv').onclick=()=>{
+ const csv=['hora_utc,tipo,activo,cantidad,precio_usd,total_usd,precio_utc,fuente,modo',...orders.map(t=>[new Date(t.at*1000).toISOString(),t.buy?'compra':'venta',t.a,t.n,t.price/100,t.n*t.price/100,new Date(t.time*1000).toISOString(),t.source,t.mode].join(','))].join('\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download='wallet-qte.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+window.addEventListener('storage',e=>{if(e.key===key){orders=load();render()}});
+try{orders=load();account(orders)}catch{orders=[];error=true}
+
+data={"q":{"GLD":{"price":340.79,"prev":338.14,"source":"Stock Analysis","time":1797022800,"daily":[]},"SPY":{"price":705.29,"prev":703.5,"source":"Stock Analysis","time":1797022800,"daily":[]},"TLT":{"price":81.78,"prev":81.55,"source":"Stock Analysis","time":1797022800,"daily":[]}},"open":false,"model":null};render();
+;(()=>{
+const rows={"Todos": {"n": 60, "issued": 21, "hits": 8, "silent": 39, "originalHits": 9, "majorityHits": 8, "newVsFirst": 5, "won": 6, "lost": 7, "flat": 0, "observedFlat": 0}, "GLD": {"n": 14, "issued": 5, "hits": 4, "silent": 9, "originalHits": 0, "majorityHits": 2, "newVsFirst": 3, "won": 4, "lost": 0, "flat": 0, "observedFlat": 0}, "SPY": {"n": 29, "issued": 7, "hits": 1, "silent": 22, "originalHits": 5, "majorityHits": 3, "newVsFirst": 1, "won": 0, "lost": 4, "flat": 0, "observedFlat": 0}, "TLT": {"n": 17, "issued": 9, "hits": 3, "silent": 8, "originalHits": 4, "majorityHits": 3, "newVsFirst": 1, "won": 2, "lost": 3, "flat": 0, "observedFlat": 0}, "active": {"n": 38, "issued": 11, "hits": 5, "silent": 27, "originalHits": 4, "majorityHits": 5, "newVsFirst": 4, "won": 3, "lost": 2, "flat": 0, "observedFlat": 0}, "ended": {"n": 17, "issued": 5, "hits": 1, "silent": 12, "originalHits": 2, "majorityHits": 0, "newVsFirst": 1, "won": 1, "lost": 2, "flat": 0, "observedFlat": 0}, "reactivated": {"n": 5, "issued": 5, "hits": 2, "silent": 0, "originalHits": 3, "majorityHits": 3, "newVsFirst": 0, "won": 2, "lost": 3, "flat": 0, "observedFlat": 0}};
+const el=id=>document.getElementById(id);
+function select(k){
+ const r=rows[k];
+ for(const node of el('tabs').children)node.setAttribute('aria-pressed',node.textContent===k);
+ el('stats').innerHTML='<div class="grid">'+[['Casos',r.n],['Propuestas',r.issued],['Aciertos',r.hits],['Abstenciones',r.silent]].map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('')+'</div><div class="bar"><i style="width:'+100*r.hits/r.n+'%"></i><i style="width:'+100*(r.issued-r.hits)/r.n+'%"></i></div><small>Verde · aciertos　 Cobre · errores　 Gris · abstenciones</small><p>En las mismas '+r.issued+' fechas, la cuarta capa acertó <strong>'+r.hits+'</strong> y mantener el sentido inicial habría dado <strong>'+r.originalHits+'</strong> aciertos. Los episodios con su primer acierto fueron '+r.newVsFirst+'.</p>';
+}
+for(const k of ['Todos','GLD','SPY','TLT']){const btn=document.createElement('button');btn.textContent=k;btn.onclick=()=>select(k);el('tabs').append(btn)}
+select('Todos');
+el('phases').innerHTML=[['Activo','active'],['Extinguido','ended'],['Reactivado','reactivated']].map(([s,k])=>'<tr><td>'+s+'</td><td>'+rows[k].n+'</td><td>'+rows[k].issued+'</td><td>'+rows[k].hits+'</td></tr>').join('');
+})();</script></html>

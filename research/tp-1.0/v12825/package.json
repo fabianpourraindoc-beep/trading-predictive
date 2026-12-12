@@ -1,0 +1,1 @@
+{"name":"trading-predictive-paper","private":true,"type":"module","scripts":{"build":"node make.mjs","start":"node service.mjs","test":"node make.mjs && node --test test.mjs"},"engines":{"node":">=22"}}
