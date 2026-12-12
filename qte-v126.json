@@ -1,0 +1,10 @@
+{
+  "engine": "QTE",
+  "product": "trading",
+  "target": "direccion",
+  "table": null,
+  "unit": "activo-horizonte",
+  "mode": "review",
+  "service": "QTE",
+  "automaticExecution": false
+}
