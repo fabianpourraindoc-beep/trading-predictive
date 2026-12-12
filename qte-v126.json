@@ -12,5 +12,11 @@
     "risk": "V127"
   },
   "dataOwner": "trading",
-  "databaseScope": "application"
+  "databaseScope": "application",
+  "radar": {
+    "provider": "Twelve Data",
+    "privateTable": "trading.json",
+    "watch": "observados.json",
+    "serverOnly": true
+  }
 }
