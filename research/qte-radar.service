@@ -1,0 +1,17 @@
+[Unit]
+Description=QTE Trading revisión privada
+After=network-online.target
+[Service]
+User=qte
+LoadCredential=twelve:/etc/qte/twelve
+ExecStart=/usr/bin/node /opt/qte/research/trading-live.mjs /opt/trading /var/lib/qte-input /var/lib/qte-review
+StateDirectory=qte-review
+UMask=0077
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
