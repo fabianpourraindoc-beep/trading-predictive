@@ -1,0 +1,16 @@
+{
+  "version": "V128.25",
+  "mode": "review",
+  "core": "fabianpourraindoc-beep/qte-predictive-intelligence",
+  "commit": "d36b191868d3f5a16fd84432b19403257a3a9f29",
+  "product": "trading",
+  "target": "direccion",
+  "unit": "activo-horizonte",
+  "dataOwner": "trading",
+  "service": "QTE",
+  "extends": "qte-v126.json",
+  "risk": "V127",
+  "automaticExecution": false,
+  "production": false,
+  "transferWeights": false
+}
