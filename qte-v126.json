@@ -6,5 +6,11 @@
   "unit": "activo-horizonte",
   "mode": "review",
   "service": "QTE",
-  "automaticExecution": false
+  "automaticExecution": false,
+  "architecture": {
+    "matrix": "V126",
+    "risk": "V127"
+  },
+  "dataOwner": "trading",
+  "databaseScope": "application"
 }
