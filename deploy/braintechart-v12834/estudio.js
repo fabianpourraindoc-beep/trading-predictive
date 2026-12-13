@@ -83,6 +83,14 @@
       '<p><button type="button" class="btn btn-chico btn-secundario" data-q34-ir>' + t('Ver el estudio completo', 'See the full study') + '</button></p>' + pie();
   }
 
+  function inicio() {
+    const [n, w] = DATOS.Todos;
+    return '<h2>' + t('Nuevo: estudio QTE V128.34', 'New: QTE V128.34 study') + '</h2><p><span class="estado estado-info">' + t('Histórico', 'Historical') + '</span> ' +
+      t(n + ' movimientos bruscos de GLD, SPY y TLT entre 2012 y 2024. En ' + w + ' hubo algún acierto en varios intentos: ' + pct(w, n) + ' de cobertura histórica, que no es precisión futura. La señal operativa sigue siendo M124.',
+        n + ' sharp moves in GLD, SPY and TLT between 2012 and 2024. In ' + w + ' there was some hit across several attempts: ' + pct(w, n) + ' historical coverage, which is not future accuracy. The operating signal is still M124.') +
+      '</p><p><button type="button" class="btn btn-primario" data-q34-ir>' + t('Ver el estudio V128.34', 'See the V128.34 study') + '</button></p>';
+  }
+
   const ESTILO = '.q34-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0}.q34-cifras>div{border:1px solid var(--borde);border-radius:var(--radio);padding:10px 12px;background:var(--superficie-2)}.q34-cifras strong{display:block;font-size:var(--t-xl);line-height:1.2}.q34-cifras span{font-size:var(--t-s);color:var(--texto-2)}.q34-activos{display:flex;flex-wrap:wrap;gap:6px}[data-q34-panel]{scroll-margin-top:16px;margin-bottom:16px}[data-q34-panel] .tabla-scroll{overflow-x:auto}[data-q34-panel] table{width:100%}[data-q34-panel] h3{margin:18px 0 8px}[data-q34-panel] summary{cursor:pointer;font-weight:600;padding:8px 0}.q34-fases{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:8px 14px;margin:0}.q34-fases dt{font-weight:600}.q34-fases dd{margin:0}@media(max-width:560px){[data-q34-panel] .tabla th,[data-q34-panel] .tabla td{padding:7px 3px;font-size:.74rem;min-width:0}[data-q34-panel] .tabla{min-width:0}[data-q34-panel] .tabla :is(th,td):nth-child(2){display:none}.q34-fases{grid-template-columns:1fr;gap:2px}.q34-fases dd{margin-bottom:10px}}';
 
   function poner(id, padre, antes, clave, html) {
@@ -113,6 +121,9 @@
 
     const inv = document.querySelector('[data-testid="inversor"]');
     if (inv) poner('q34-evidencia', inv, inv.querySelector(':scope > section:not([data-q34-panel])'), idioma + elegido, evidencia());
+
+    const ini = document.querySelector('[data-testid="inicio"]');
+    if (ini) poner('q34-inicio', ini, ini.querySelector(':scope > .in-hero'), idioma, inicio());
 
     const m = /^#\/ficha\/P(?:%3A|:)(GLD|SPY|TLT)$/i.exec(location.hash);
     const art = document.querySelector('article.dm-ficha');

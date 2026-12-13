@@ -5,6 +5,7 @@ Destino exclusivo: https://trading.braintechart.com/, sobre la SPA original de `
 ## Qué agrega
 
 * Un acceso "Estudio QTE V128.34" en el menú, debajo de Evidencia para inversores.
+* Una tarjeta en Inicio que lleva al estudio.
 * Una tarjeta dentro de Evidencia, con el total y cada activo: cifras, ocho ruedas, contrafórmulas y etapas de un episodio.
 * Una tarjeta en las fichas de GLD, SPY y TLT. En Pro se abre con las ruedas a la vista; en Amateur, plegada.
 
