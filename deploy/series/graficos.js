@@ -55,13 +55,23 @@
   function probabilidades(box, c) {
     const hs = Object.values(c.horizontes || {}).filter(h => Number.isFinite(h.p_subir) && Number.isFinite(h.p_subir_modelo)).sort((a, b) => a.horizonte - b.horizonte);
     if (!hs.length) { box.remove(); return; }
-    const cab = [t('Plazo', 'Horizon'), t('Modelo original', 'Original model'), t('Calibrada', 'Calibrated'), t('En pantalla', 'On screen'), t('Casos', 'Cases')];
+    const cab = [t('Plazo', 'Horizon'), t('Modelo original', 'Original model'), t('Tabla general', 'General table'), t('De este activo', 'This asset'), t('En pantalla', 'On screen'), t('Casos', 'Cases')];
     box.innerHTML = '<h2>' + t('Probabilidad de suba, sin redondear', 'Probability of a rise, unrounded') + '</h2><p class="muted">' +
-      t('Las pantallas redondean hacia arriba de 5 en 5: un 50,3 % se ve como 55 %. Acá está el valor original del modelo M124 y el calibrado con lo que ocurrió en casos parecidos.',
-        'Screens round up in steps of 5: 50.3 % is shown as 55 %. Here is the original M124 model value and the one calibrated with what happened in similar cases.') +
+      t('Las pantallas redondean hacia arriba de 5 en 5: un 50,3 % se ve como 55 %. Acá está el valor original del modelo M124, el que da la tabla general del catálogo y el propio de este activo, que es el que se muestra.',
+        'Screens round up in steps of 5: 50.3 % is shown as 55 %. Here are the original M124 model value, the one from the general catalogue table, and this asset\'s own, which is the one shown.') +
       '</p><div class="tabla-scroll"><table class="tabla"><thead><tr>' + cab.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' +
-      hs.map(h => '<tr><td>' + h.horizonte + ' ' + t('sesiones', 'sessions') + '</td><td class="dm-num">' + pct(h.p_subir_modelo) + '</td><td class="dm-num"><strong>' + pct(h.p_subir) + '</strong></td><td class="dm-num">' + Math.ceil(h.p_subir * 100 / 5) * 5 + ' %</td><td class="dm-num">' +
-        (h.n_calibracion ? h.n_calibracion.toLocaleString(ingles() ? 'en-US' : 'es-AR') : '—') + '</td></tr>').join('') + '</tbody></table></div>';
+      hs.map(h => '<tr><td>' + h.horizonte + ' ' + t('sesiones', 'sessions') + '</td><td class="dm-num">' + pct(h.p_subir_modelo) + '</td><td class="dm-num">' + pct(h.p_subir_tabla ?? h.p_subir) + '</td><td class="dm-num"><strong>' + pct(h.p_subir) + '</strong></td><td class="dm-num">' + Math.ceil(h.p_subir * 100 / 5) * 5 + ' %</td><td class="dm-num">' +
+        ((h.casos_activo || h.n_calibracion) ? (h.casos_activo || h.n_calibracion).toLocaleString(ingles() ? 'en-US' : 'es-AR') : '—') + '</td></tr>').join('') + '</tbody></table></div>' + (hs.some(h => h.metodo_p === 'frecuencia_propia_2000_2025') ? '<p class="muted">' + BASE() + '</p>' :
+      hs.some(h => h.metodo_p) ? '<p class="muted">' + t('A 5, 10 y 20 sesiones se corrige con la historia de esta acción (2014–2025). A 63 la corrección no se confirmó y queda la tabla general.', 'At 5, 10 and 20 sessions it is corrected with this stock\'s history (2014–2025). At 63 the correction was not confirmed, so the general table stays.') + '</p>' : '');
+  }
+
+  const BASE = () => t('En ETF e índices el porcentaje es la frecuencia con que ese activo subió en ese plazo desde 2000, con 2008 y 2022 incluidos. Es su comportamiento habitual, no una señal de hoy ni una ventaja sobre comprarlo y esperar.',
+    'For ETFs and indices the percentage is how often that asset rose over that term since 2000, with 2008 and 2022 included. It is its usual behaviour, not a signal from today nor an edge over buying and holding.');
+  function aviso() {  // en el ranking, antes de las tarjetas
+    const g = document.querySelector('[data-testid="gan-mejores"]'); if (!g) return;
+    let n = g.previousElementSibling;
+    if (!n || !n.classList.contains('qs-base')) { n = document.createElement('p'); n.className = 'muted qs-base'; g.before(n); }
+    if (n.textContent !== BASE()) n.textContent = BASE();
   }
 
   function tarjeta(art, clase, id, despues) {
@@ -89,6 +99,7 @@
   }
 
   function check() {
+    aviso();
     const art = document.querySelector('article.dm-ficha'), m = /^#\/ficha\/([^/?]+)/.exec(location.hash);
     if (!art || !m) return;
     const id = decodeURIComponent(m[1]), clave = id + '|' + document.documentElement.lang, vieja = art.querySelector(':scope > .qs-precio');
