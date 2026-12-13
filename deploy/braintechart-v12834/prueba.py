@@ -23,7 +23,9 @@ with tempfile.TemporaryDirectory() as folder:
 js = Path(__file__).with_name('estudio.js')
 s = js.read_text(encoding='utf-8')
 subprocess.run(['node', '--check', str(js)], check=True)
-for prohibido in ('fetch(', 'XMLHttpRequest', 'localStorage', 'document.cookie', 'http://', 'https://', 'eval('):
+# única red permitida: lectura del cálculo propio, mismo origen
+assert s.count('fetch(') == s.count("fetch('/api/demo/v12834', {credentials: 'same-origin'") == 1
+for prohibido in ('XMLHttpRequest', 'localStorage', 'document.cookie', 'http://', 'https://', 'eval('):
     assert prohibido not in s, prohibido
 codigo = s.split('const PRIMERA')[0] + 'console.log(JSON.stringify(DATOS));})();'
 d = json.loads(subprocess.check_output(['node', '-e', codigo]))
