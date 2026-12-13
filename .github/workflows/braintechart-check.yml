@@ -1,0 +1,19 @@
+name: Trading Braintechart - disponibilidad
+on:
+  push:
+    branches: [codex/braintechart-v12834]
+    paths: [.github/workflows/braintechart-check.yml]
+permissions: {}
+jobs:
+  acceso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmar configuración sin mostrar valores
+        env:
+          READY: ${{ secrets.TRADING_SSH_USER != '' && secrets.TRADING_SSH_KEY != '' && secrets.TRADING_KNOWN_HOSTS != '' }}
+        run: |
+          if [ "$READY" != true ]; then
+            echo "::error::Falta configurar el acceso de despliegue de Trading en GitHub"
+            exit 1
+          fi
+          echo "Configuración presente"
