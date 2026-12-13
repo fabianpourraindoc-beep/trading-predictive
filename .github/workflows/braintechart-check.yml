@@ -8,12 +8,18 @@ jobs:
   acceso:
     runs-on: ubuntu-latest
     steps:
-      - name: Confirmar configuración sin mostrar valores
+      - name: TRADING_SSH_USER
+        if: always()
         env:
-          READY: ${{ secrets.TRADING_SSH_USER != '' && secrets.TRADING_SSH_KEY != '' && secrets.TRADING_KNOWN_HOSTS != '' }}
-        run: |
-          if [ "$READY" != true ]; then
-            echo "::error::Falta configurar el acceso de despliegue de Trading en GitHub"
-            exit 1
-          fi
-          echo "Configuración presente"
+          PRESENT: ${{ secrets.TRADING_SSH_USER != '' }}
+        run: test "$PRESENT" = true
+      - name: TRADING_SSH_KEY
+        if: always()
+        env:
+          PRESENT: ${{ secrets.TRADING_SSH_KEY != '' }}
+        run: test "$PRESENT" = true
+      - name: TRADING_KNOWN_HOSTS
+        if: always()
+        env:
+          PRESENT: ${{ secrets.TRADING_KNOWN_HOSTS != '' }}
+        run: test "$PRESENT" = true
