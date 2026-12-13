@@ -20,3 +20,10 @@ Con Node disponible: `python3 prueba.py`. Si se copia `research/resumen34.json` 
 ## Despliegue automático
 
 `.github/workflows/braintechart-deploy.yml` prueba y publica `estudio.js` con una clave que en el servidor sólo puede ejecutar `estado`, `desplegar` y `revertir`. Queda activo cuando el propietario corre una vez `servidor/activar.sh`, que crea la clave, la limita y carga `TRADING_SSH_USER`, `TRADING_SSH_KEY` y `TRADING_KNOWN_HOSTS`. El flujo por cambios se dispara desde `main`.
+
+## Cálculo actual (`motor/`)
+
+`motor_v12834.py` calcula V128.34 con los cierres del día como motor experimental paralelo y deja `v12834_vivo.json` para `/api/demo/v12834`.
+Reproduce el estudio (293 episodios; rondas 1 a 3: 112/174, 26/40, 8/19) con parámetros congelados en 2012-2024: no entrena ni puntúa 2025 en adelante.
+Aplica solo si GLD, SPY o TLT se mueve 2 % o más; si no, informa que no aplica. Las rondas 4 a 8 no están activas y la 3 se calcula pero no se
+emite, porque su historial no supera la mitad. Cada consulta vigente se anota antes de conocer el resultado.

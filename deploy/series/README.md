@@ -1,11 +1,39 @@
-# Braintechart · Recuperación de series y auditoría de calibración
+# Velas, datos del catálogo y saturación del 55 %
 
-Candidato para revisión en el servidor original. No desplegar con el receptor de estudio.js. Ese receptor sólo instala el estudio histórico. No sustituir el release existente ni su módulo V128.34.
+Reparación aplicada sobre la demo activa (`qte-demo`) el 13/12/2026. Parte de `0bb7edd8`.
 
-1. En el host de Trading, clonar el release activo en revisión. Identificar el paquete demo_publica, el dist y la carpeta con fichas.json. Respaldar datos y conservar el enlace al release previo. Revisar registros del productor de fichas y de historiales.json, espacio, permisos, errores del proveedor y fechas máximas por símbolo. Reejecutar el alimentador del producto y scripts/m124/historiales.py en su entorno original. Comparar cobertura, fecha del cierre real por mercado y calidad antes de promover. No modificar fechas manualmente.
-2. Ejecutar desde esta carpeta con Python 3.10+ y Node `python3 pruebas.py` y luego `python3 integrar.py "$PAQUETE_REVISION" "$DIST_REVISION"`. El módulo registrado usa la autenticación existente /api/demo. Verificar que el servicio pueda leer el fichero generado y que no registre seccion_omitida. No exponer los JSON como archivos públicos.
-3. Como usuario del servicio en revisión ejecutar `python3 series_qte.py "$DATOS_REVISION" P:GLD P:SMH P:SPY P:TLT` con los identificadores exactos de fichas.json. El descargador usa el proveedor Yahoo Finance de M144 y conserva OHLC sin ajustar por dividendos. Validar permiso de redistribución y correspondencia de símbolos, moneda y ajustes antes de mostrar. Para los demás activos pasar los identificadores verificados con el proveedor. No presuponer que la fuente cubre el catálogo completo. Integrar la ejecución en el ciclo de actualización del servidor tras el cierre. Conserva el último historial válido y muestra las fechas reales. Si sólo hay cierres se deshabilitan las velas. El panel de precios es independiente de la proyección V122.
-4. En la sesión autenticada obtener la respuesta JSON real de /api/demo/ganancia?plazo=corto y ejecutar `python3 auditar.py < respuesta.json` localmente. No subir el archivo a Git. Comparar p_modelo, p_acierto, n_calibracion y tabla por horizonte. Confirmar en la tabla sin redondeo si hay saturación de extremo. Comprobar también que los datos recientes entran antes de recalcular. No sustituir una probabilidad operativa por una cobertura acumulada.
-5. Validar en la copia SMH, GLD, SPY, TLT, una acción y un símbolo sin cobertura en Amateur y Pro, escritorio y móvil. Comprobar contra la fuente tres fechas OHLC, cambio de rango, línea y velas, historial de cierres original y tarjetas V128.34. Si la aplicación instalada difiere de la rama revisada, adaptar los selectores y el registro antes de promover. Conservar la aplicación original ante cualquier fallo. Verificar públicamente las fichas después del cambio y revertir al release anterior si hay regresiones.
+## Qué estaba roto
 
-Pruebas locales con datos sintéticos. No certifican acceso al proveedor ni el contenido del servidor. El módulo se basa en el contrato de demo/m148-multi-proveedor del motor QTE.
+| Síntoma | Causa | Arreglo |
+|---|---|---|
+| Sin velas | Se habían incrustado a mano en `fichas.json`; el actualizador diario regenera ese archivo y las borraba. El respaldo apuntaba a una base de Windows | `series_ohlc.sqlite` propio, una fila por activo, producido por `velas_catalogo.py` |
+| Velas aplastadas al elegir plazo | El gráfico leía `precio_banda` (dólares) como porcentaje | `integrar.py` corrige esas dos lecturas en una copia del recurso principal |
+| Catálogo congelado en 8/12 | El worker de ingesta no arranca desde el 9/12 (migración `evol0001` pendiente) y la fecha de todas las fichas es la última del S&P 500 | `ingesta_precios.py` en el actualizador: ingesta directa, sin cola ni migración |
+| Todo muestra 55 % | Ver abajo | Tabla con valor original, calibrado y mostrado en cada ficha; la regla de redondeo no se cambió |
+
+## Saturación del 55 % (`auditar_catalogo.py`, datos al 11/12/2026, 552 activos)
+
+| Plazo | Valores distintos: original → calibrado | Rango original | Rango calibrado | En pantalla |
+|---|---|---|---|---|
+| 5 | 16 → 12 | 46,1–55,5 % | 48,5–52,3 % | 50 %: 524 · 55 %: 28 |
+| 10 | 14 → 9 | 46,7–57,1 % | 49,5–52,4 % | 50 %: 361 · 55 %: 191 |
+| 20 | 10 → 6 | 45,3–64,6 % | 50,3–53,5 % | 55 %: 552 |
+| 63 | 17 → 14 | 41,7–61,3 % | 49,4–57,4 % | 50 %: 30 · 55 %: 492 · 60 %: 30 |
+
+Hay tres capas: el modelo original ya devuelve muy pocos valores distintos; la calibración los acerca a la frecuencia observada; y la
+interfaz redondea hacia arriba de 5 en 5 (`Math.ceil(p*100/5)*5`), que convierte 50,3 % en 55 %. El techo de la tabla de calibración no
+interviene con estos datos: ningún activo lo alcanza.
+
+## Uso
+
+```
+python pruebas.py
+python velas_catalogo.py fichas.json series_ohlc.sqlite --motor qte.sqlite3      # ~20 min, en el equipo actualizador
+python auditar_catalogo.py APP fichas.json saturacion.csv                         # el CSV no se sube al repositorio
+python integrar.py PAQUETE_demo_publica DIST            # idempotente; luego reiniciar qte-demo
+python integrar.py PAQUETE_demo_publica DIST --revertir
+```
+
+`velas_catalogo.py` y `../braintechart-v12834/motor/motor_v12834.py` corren después de cada actualización diaria. Una descarga fallida conserva la
+última historia válida. Las fechas salen siempre del proveedor (Yahoo Finance; Coinbase y Kraken en cripto). La redistribución pública de datos
+de Yahoo Finance no está confirmada: corresponde al titular revisarla.

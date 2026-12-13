@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   // QTE V128.34: agregados históricos congelados del motor 35ff95385d036c52983c474239249fb35b92d53f.
-  // Solo lectura: no llama a la API, no cambia M124, fichas, precios, sesiones ni operaciones virtuales.
+  // El cálculo actual sale de /api/demo/v12834 (motor_v12834.py). Solo lectura: no cambia M124, fichas ni operaciones virtuales.
   const COMMIT = '35ff953';
   // n, con algún acierto, ruedas [entran, propuestas, aciertos] y motivos de los silencios finales.
   // Orden de ruedas: 1, 2, 3, 4, ponderación de la 4, 5, 6, 7, 8.
@@ -18,6 +18,60 @@
   const t = (es, en) => ingles() ? en : es;
   const pct = (a, b) => { const v = (100 * a / b).toFixed(2); return (ingles() ? v : v.replace('.', ',')) + ' %'; };
   const pro = () => Array.from(document.querySelectorAll('button[aria-pressed=true]')).some(b => b.textContent.trim() === 'Pro');
+
+  let vivo = null, pedidoVivo = 0;
+  function cargarVivo() {
+    if (Date.now() - pedidoVivo < 300000) return;
+    pedidoVivo = Date.now();
+    fetch('/api/demo/v12834', {credentials: 'same-origin', cache: 'no-store'}).then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && d.disponible) { vivo = d; montar(); } else pedidoVivo = Date.now() - 270000; }).catch(() => { pedidoVivo = Date.now() - 270000; });
+  }
+  const p1 = v => (100 * v).toLocaleString(ingles() ? 'en-US' : 'es-AR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' %';
+  const mov = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString(ingles() ? 'en-US' : 'es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' %';
+  const sentido = d => d === 'sube' ? t('sube', 'rises') : d === 'baja' ? t('baja', 'falls') : t('igual', 'flat');
+  const ultimo = a => vivo.episodios_recientes.filter(e => e.activo === a).at(-1);
+  const proxima = () => t('próxima rueda', 'next session');
+  function resultado(r) {
+    if (r.estado === 'emitida') return '<strong>' + sentido(r.direccion) + '</strong>';
+    if (r.estado === 'retenida') return t('no se emite: su historial no la respalda', 'not issued: its record does not support it');
+    if (r.estado === 'abstiene') return t('se abstiene', 'abstains');
+    if (r.estado === 'pendiente') return t('espera el cierre', 'waiting for the close');
+    return t('no corresponde', 'does not apply');
+  }
+  function rondas(e) {
+    const cab = [t('Rueda', 'Round'), t('Datos hasta', 'Data until'), t('Estima', 'Estimates'), t('Baja', 'Falls'), t('Sube', 'Rises'), t('Resultado', 'Result'), t('Historial 2012–2024', 'Record 2012–2024')];
+    return '<div class="tabla-scroll"><table class="tabla q34-vivo"><thead><tr>' + cab.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + e.rondas.map(r => {
+      const p = r.probabilidades, h = r.historial;
+      return '<tr><td>' + r.ronda + '</td><td>' + (r.corte || '—') + '</td><td>' + (r.vence || (r.vigente ? proxima() : '—')) + '</td><td class="dm-num">' + (p ? p1(p.baja) : '—') + '</td><td class="dm-num">' + (p ? p1(p.sube) : '—') + '</td><td>' + resultado(r) + '</td><td class="dm-num">' + (h ? h.aciertos + t(' de ', ' of ') + h.emitidas : '—') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  function frase(a) {
+    const x = vivo.activos[a], e = ultimo(a);
+    if (x.aplica) {
+      const r = x.episodio.rondas.at(-1);
+      return t('Episodio abierto desde el ', 'Episode open since ') + x.episodio.fecha + ' (' + mov(x.episodio.salto_pct) + '). ' + t('Rueda ', 'Round ') + r.ronda + ', ' + proxima() + ': ' + resultado(r) + (r.confianza ? ' · ' + t('confianza ', 'confidence ') + p1(r.confianza) : '') + '.';
+    }
+    const chico = Math.abs(x.ultimo_movimiento_pct) < vivo.umbral_salto_pct;
+    return t('No aplica hoy: ', 'Does not apply today: ') + t('el último movimiento fue ', 'the last move was ') + mov(x.ultimo_movimiento_pct) + (chico ? t(' y hace falta un 2 % o más.', ', and it takes 2 % or more.') : t(', pero continúa un episodio ya consultado o lo encabeza otro activo.', ', but it continues an episode already consulted or another asset leads it.')) +
+      (e ? ' ' + t('Último episodio: ', 'Last episode: ') + e.fecha + ' (' + mov(e.salto_pct) + ').' : '');
+  }
+  function cabeza() {
+    return '<h3><span class="estado estado-peligro">' + t('Experimental, en paralelo', 'Experimental, in parallel') + '</span> ' + t('Cálculo con datos al ', 'Calculation with data up to ') + vivo.corte + '</h3>';
+  }
+  function notas(conEpisodio) {
+    return (conEpisodio ? '<p class="muted">' + t('Las ruedas ya vencidas se calcularon después, solo con los cierres de cada fecha: no se emitieron en vivo y no cuentan como aciertos.', 'Rounds already due were calculated later, using only the closes available on each date: they were not issued live and do not count as hits.') + '</p>' : '') +
+      '<p class="muted">' + t('Parámetros congelados con 293 episodios de 2012 a 2024. Cierres: Yahoo Finance. Las ruedas 4 a 8 no están activas. No modifica la señal M124 ni habilita operaciones.', 'Parameters frozen with 293 episodes from 2012 to 2024. Closes: Yahoo Finance. Rounds 4 to 8 are not active. It does not change the M124 signal or enable any trade.') + '</p>';
+  }
+  function calculo(a) {
+    if (!vivo) return '<p class="muted">' + t('El cálculo actual de V128.34 no está disponible en este momento.', 'The current V128.34 calculation is not available right now.') + '</p>';
+    const lista = a === 'Todos' ? Object.keys(vivo.activos) : [a];
+    const eps = lista.map(x => vivo.activos[x].aplica ? vivo.activos[x].episodio : ultimo(x)).filter(Boolean);
+    const reg = vivo.registro || [], cerr = reg.filter(r => r.estado === 'emitida' && r.real);
+    return cabeza() + '<ul>' + lista.map(x => '<li><strong>' + x + '.</strong> ' + frase(x) + '</li>').join('') + '</ul>' +
+      eps.map(e => '<p class="q34-ep">' + e.activo + ' · ' + t('episodio del ', 'episode of ') + e.fecha + ' · ' + mov(e.salto_pct) + '</p>' + rondas(e)).join('') +
+      (a === 'Todos' ? '<p>' + t('Consultas anotadas antes de conocer el resultado: ', 'Queries recorded before the outcome was known: ') + reg.length + (cerr.length ? ' · ' + t('con desenlace ', 'with outcome ') + cerr.length + ' · ' + t('aciertos ', 'hits ') + cerr.filter(r => r.direccion === r.real).length : '') + '.</p>' : '') + notas(eps.length > 0);
+  }
+  const sello = () => vivo ? vivo.generado_utc : '';
 
   function nombres() {
     const r = n => t('Rueda ', 'Round ') + n;
@@ -73,11 +127,11 @@
   function evidencia() {
     const b = Object.keys(DATOS).map(a => '<button type="button" class="btn btn-chico ' + (a === elegido ? '' : 'btn-secundario') + '" aria-pressed="' + (a === elegido) + '" data-q34="' + a + '">' + (a === 'Todos' ? t('Todos', 'All') : a) + '</button>').join(' ');
     return '<h2>QTE V128.34 · ' + t('qué pasó después de cada movimiento brusco', 'what happened after each sharp move') + '</h2>' +
-      '<p class="q34-activos" role="group" aria-label="' + t('Activo', 'Asset') + '">' + b + '</p>' + cifras(elegido) + aviso(elegido) + ruedas(elegido) + contraformulas() +
+      '<p class="q34-activos" role="group" aria-label="' + t('Activo', 'Asset') + '">' + b + '</p>' + calculo(elegido) + '<h3>' + t('Estudio 2012–2024', 'Study 2012–2024') + '</h3>' + cifras(elegido) + aviso(elegido) + ruedas(elegido) + contraformulas() +
       '<h3>' + t('Las etapas de un episodio', 'The stages of an episode') + '</h3><dl class="q34-fases">' + FASES().map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>' + pie();
   }
   function ficha(a) {
-    return '<h2>' + t('Estudio histórico V128.34 de ', 'V128.34 historical study of ') + a + '</h2><p><span class="estado estado-info">' + t('Histórico', 'Historical') + '</span> ' +
+    return '<h2>' + t('QTE V128.34 en ', 'QTE V128.34 on ') + a + '</h2>' + calculo(a) + '<h3>' + t('Estudio 2012–2024', 'Study 2012–2024') + '</h3><p><span class="estado estado-info">' + t('Histórico', 'Historical') + '</span> ' +
       t('No es la señal de esta ficha: la señal operativa es M124.', 'This is not the signal on this page: the operating signal is M124.') + '</p>' + cifras(a) + aviso(a) +
       '<details' + (pro() ? ' open' : '') + '><summary>' + t('Ver las ocho ruedas', 'See the eight rounds') + '</summary>' + ruedas(a) + '</details>' +
       '<p><button type="button" class="btn btn-chico btn-secundario" data-q34-ir>' + t('Ver el estudio completo', 'See the full study') + '</button></p>' + pie();
@@ -85,13 +139,14 @@
 
   function inicio() {
     const [n, w] = DATOS.Todos;
-    return '<h2>' + t('Nuevo: estudio QTE V128.34', 'New: QTE V128.34 study') + '</h2><p><span class="estado estado-info">' + t('Histórico', 'Historical') + '</span> ' +
+    return '<h2>' + t('QTE V128.34, motor experimental', 'QTE V128.34, experimental engine') + '</h2>' +
+      (vivo ? cabeza() + '<ul>' + Object.keys(vivo.activos).map(x => '<li><strong>' + x + '.</strong> ' + frase(x) + '</li>').join('') + '</ul>' : '') + '<p><span class="estado estado-info">' + t('Histórico', 'Historical') + '</span> ' +
       t(n + ' movimientos bruscos de GLD, SPY y TLT entre 2012 y 2024. En ' + w + ' hubo algún acierto en varios intentos: ' + pct(w, n) + ' de cobertura histórica, que no es precisión futura. La señal operativa sigue siendo M124.',
         n + ' sharp moves in GLD, SPY and TLT between 2012 and 2024. In ' + w + ' there was some hit across several attempts: ' + pct(w, n) + ' historical coverage, which is not future accuracy. The operating signal is still M124.') +
-      '</p><p><button type="button" class="btn btn-primario" data-q34-ir>' + t('Ver el estudio V128.34', 'See the V128.34 study') + '</button></p>';
+      '</p><p><button type="button" class="btn btn-primario" data-q34-ir>' + t('Ver el cálculo y el estudio', 'See the calculation and the study') + '</button></p>';
   }
 
-  const ESTILO = '.q34-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0}.q34-cifras>div{border:1px solid var(--borde);border-radius:var(--radio);padding:10px 12px;background:var(--superficie-2)}.q34-cifras strong{display:block;font-size:var(--t-xl);line-height:1.2}.q34-cifras span{font-size:var(--t-s);color:var(--texto-2)}.q34-activos{display:flex;flex-wrap:wrap;gap:6px}[data-q34-panel]{scroll-margin-top:16px;margin-bottom:16px}[data-q34-panel] .tabla-scroll{overflow-x:auto}[data-q34-panel] table{width:100%}[data-q34-panel] h3{margin:18px 0 8px}[data-q34-panel] summary{cursor:pointer;font-weight:600;padding:8px 0}.q34-fases{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:8px 14px;margin:0}.q34-fases dt{font-weight:600}.q34-fases dd{margin:0}@media(max-width:560px){[data-q34-panel] .tabla th,[data-q34-panel] .tabla td{padding:7px 3px;font-size:.74rem;min-width:0}[data-q34-panel] .tabla{min-width:0}[data-q34-panel] .tabla :is(th,td):nth-child(2){display:none}.q34-fases{grid-template-columns:1fr;gap:2px}.q34-fases dd{margin-bottom:10px}}';
+  const ESTILO = '.q34-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0}.q34-cifras>div{border:1px solid var(--borde);border-radius:var(--radio);padding:10px 12px;background:var(--superficie-2)}.q34-cifras strong{display:block;font-size:var(--t-xl);line-height:1.2}.q34-cifras span{font-size:var(--t-s);color:var(--texto-2)}.q34-ep{font-weight:600;margin:12px 0 4px}.q34-activos{display:flex;flex-wrap:wrap;gap:6px}[data-q34-panel]{scroll-margin-top:16px;margin-bottom:16px}[data-q34-panel] .tabla-scroll{overflow-x:auto}[data-q34-panel] table{width:100%}[data-q34-panel] h3{margin:18px 0 8px}[data-q34-panel] summary{cursor:pointer;font-weight:600;padding:8px 0}.q34-fases{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:8px 14px;margin:0}.q34-fases dt{font-weight:600}.q34-fases dd{margin:0}@media(max-width:560px){[data-q34-panel] .tabla th,[data-q34-panel] .tabla td{padding:7px 3px;font-size:.74rem;min-width:0}[data-q34-panel] .tabla{min-width:0}[data-q34-panel] .tabla:not(.q34-vivo) :is(th,td):nth-child(2){display:none}.q34-fases{grid-template-columns:1fr;gap:2px}.q34-fases dd{margin-bottom:10px}}';
 
   function poner(id, padre, antes, clave, html) {
     let n = document.getElementById(id);
@@ -120,16 +175,17 @@
     if (b) { const txt = t('Estudio QTE V128.34', 'QTE V128.34 study'); if (b.textContent !== txt) b.textContent = txt; }
 
     const inv = document.querySelector('[data-testid="inversor"]');
-    if (inv) poner('q34-evidencia', inv, inv.querySelector(':scope > section:not([data-q34-panel])'), idioma + elegido, evidencia());
+    if (inv) poner('q34-evidencia', inv, inv.querySelector(':scope > section:not([data-q34-panel])'), idioma + elegido + sello(), evidencia());
 
     const ini = document.querySelector('[data-testid="inicio"]');
-    if (ini) poner('q34-inicio', ini, ini.querySelector(':scope > .in-hero'), idioma, inicio());
+    if (nav) cargarVivo();
+    if (ini) poner('q34-inicio', ini, ini.querySelector(':scope > .in-hero'), idioma + sello(), inicio());
 
     const m = /^#\/ficha\/P(?:%3A|:)(GLD|SPY|TLT)$/i.exec(location.hash);
     const art = document.querySelector('article.dm-ficha');
     const sim = art && art.querySelector('.dm-simbolo');
     const a = m && m[1].toUpperCase();
-    if (a && sim && sim.textContent.trim().startsWith(a)) poner('q34-ficha', art, art.querySelector(':scope > .dm-virtual'), idioma + a + pro(), ficha(a));
+    if (a && sim && sim.textContent.trim().startsWith(a)) poner('q34-ficha', art, art.querySelector(':scope > .dm-virtual'), idioma + a + pro() + sello(), ficha(a));
     else quitar('q34-ficha');
   }
   document.addEventListener('click', e => {

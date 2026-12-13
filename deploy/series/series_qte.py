@@ -1,5 +1,5 @@
-"""Generar históricos de prueba en revisión, sin tocar fichas ni probabilidades."""
-import argparse,json,math,os,tempfile,time
+"""Velas diarias reales y cálculo V128.34: lectura en el servidor. No toca fichas ni probabilidades."""
+import json,math,sqlite3,time
 from datetime import datetime,timezone,date
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -16,7 +16,10 @@ def limpiar(filas):
             if date.fromisoformat(day).isoformat()!=day:continue
         except ValueError:continue
         o,h,l,c=prices
-        if l<=min(o,c)<=max(o,c)<=h:diario[day]=list(row)
+        # El proveedor redondea por separado: la apertura o el cierre pueden exceder el rango en milésimas (divisas).
+        # Son precios operados, así que el rango los incluye; si el desvío supera 0,1 %, la rueda se descarta.
+        hi,lo=max(o,h,l,c),min(o,h,l,c)
+        if h>=l and hi<=h*1.001 and lo>=l*.999:diario[day]=[day,o,hi,lo,c]
     return [diario[k] for k in sorted(diario)][-504:]
 
 def leer(payload,ticker,ahora):
@@ -34,46 +37,43 @@ def leer(payload,ticker,ahora):
             filas.append([day.isoformat(),*vs])
     return limpiar(filas)
 
-def guardar(path,doc):
-    with tempfile.NamedTemporaryFile('w',dir=path.parent,delete=False) as f:
-        json.dump(doc,f,allow_nan=False,separators=(',',':'))
-        f.flush();os.fsync(f.fileno())
-    os.replace(f.name,path)
-
-def cargar(p):
-    return json.loads(p.read_text()) if p.exists() else {}
-
-def actualizar(root,ids,descargar):
-    fichas=cargar(root/'fichas.json')['activos']
-    destino=root/'series_ohlc.json'
-    doc=cargar(destino);errores={}
-    for a in fichas:
-        key=a['id']
-        if key not in ids or not key.startswith(('P:','S:')):continue
-        ticker=key.split(':',1)[1].replace('.','-') if key.startswith('S:') else key.split(':',1)[1]
-        try:
-            ahora=datetime.now(timezone.utc)
-            rows=leer(descargar(ticker),ticker,ahora)
-            old=doc.get(key,{}).get('velas') or []
-            if len(rows)<2 or (old and (old[-1][0]>rows[-1][0] or len(rows)<len(old)*.9)):
-                raise ValueError('historia insuficiente')
-            doc[key]=dict(velas=rows,fuente='Yahoo Finance',simbolo=ticker,consulta=ahora.isoformat())
-        except Exception as e:errores[key]=type(e).__name__
-    if doc:guardar(destino,doc)
-    return errores,sorted(ids-set(doc))
-
 def descargar(ticker):
-    time.sleep(1)
+    time.sleep(.4)
     url='https://query1.finance.yahoo.com/v8/finance/chart/'+quote(ticker,safe='')+'?interval=1d&range=2y'
     with urlopen(Request(url,headers={'User-Agent':'QTE-research/0.1'}),timeout=20) as resp:return json.load(resp)
 
+def consultar(root,sql,fid):
+    """Una fila de series_ohlc.sqlite (una por activo: el servidor tiene 1 GB y no puede cargar el catálogo entero)."""
+    p=Path(root)/'series_ohlc.sqlite'
+    if not p.is_file():return None
+    con=sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True,timeout=5)
+    try:return con.execute(sql,(fid,)).fetchone()
+    except sqlite3.Error:return None
+    finally:con.close()
+
+def serie(root,fid):
+    f=consultar(root,'SELECT velas,fuente,simbolo,moneda,consulta FROM serie WHERE id=?',fid)
+    if not f:return None
+    velas=limpiar(json.loads(f[0]))
+    return dict(velas=velas,fuente=f[1],simbolo=f[2],moneda=f[3],consulta=f[4]) if len(velas)>=2 else None
+
+def cierres(root,fid):
+    """Activos sin velas del proveedor: solo los cierres con que se calculó la ficha."""
+    f=consultar(root,'SELECT serie FROM cierre WHERE id=?',fid)
+    return json.loads(f[0]) if f else []
+
 def respuesta(root,fid):
-    doc=cargar(root/'series_ohlc.json').get(fid,{})
-    velas=limpiar(doc.get('velas',[]))
-    cierres=(cargar(root/'historiales.json').get('series') or {}).get(fid) or []
-    if len(velas)>=2:
-        return {**doc,'velas':velas,'serie':[[r[0],r[-1]] for r in velas]}
-    return {'velas':[],'serie':cierres,'fuente':'M124'}
+    s=serie(root,fid)
+    if s:return {**s,'serie':[[r[0],r[-1]] for r in s['velas']]}
+    return {'velas':[],'serie':cierres(root,fid),'fuente':'M124'}
+
+def velas_grafico(root,fid,n):
+    """Mismo formato que /api/demo/velas: alimenta el gráfico con proyección y las miniaturas originales."""
+    s=serie(root,fid)
+    if not s:return None
+    if len(s['velas'])<5:return {'disponible':False,'motivo':'pocas_velas','n':len(s['velas'])}
+    v=[dict(zip('dohlc',r)) for r in s['velas'][-n:]]
+    return {'disponible':True,'fuente':s['fuente'],'id':fid,'n':len(v),'velas':v}
 
 def registrar(app,ctx):
     root=Path(ctx.fichas.path).parent
@@ -81,12 +81,8 @@ def registrar(app,ctx):
     def grafico_diario(fid:str):
         if len(fid)>64 or not ctx.fichas.ficha(fid):return ctx.err(404)
         return respuesta(root,fid)
-
-if __name__=='__main__':
-    p=argparse.ArgumentParser()
-    p.add_argument('directorio',type=Path)
-    p.add_argument('ids',nargs='+')
-    a=p.parse_args()
-    errores,faltan=actualizar(a.directorio,set(a.ids),descargar)
-    print(json.dumps(dict(errores=errores,faltan=faltan)))
-    if errores or faltan:raise SystemExit(1)
+    @app.get('/api/demo/v12834')
+    def v12834():
+        try:d=json.loads((root/'v12834_vivo.json').read_text(encoding='utf-8'))
+        except (OSError,ValueError):return {'disponible':False}
+        return {'disponible':True,**d}
