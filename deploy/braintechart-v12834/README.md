@@ -1,9 +1,21 @@
 # Trading Predictive · Estudio QTE V128.34
 
-Destino exclusivo https://trading.braintechart.com/ sobre la SPA original de qte-demo.service. No aplicar al simulador temporal. [Resultados](https://github.com/fabianpourraindoc-beep/qte-predictive-intelligence/blob/35ff95385d036c52983c474239249fb35b92d53f/research/V128-34-RUEDAS.md).
+Destino exclusivo: https://trading.braintechart.com/, sobre la SPA original de `qte-demo.service` (release en `/opt/qte/current`). No usar con el simulador temporal de tres ETF. [Resultados del motor](https://github.com/fabianpourraindoc-beep/qte-predictive-intelligence/blob/35ff95385d036c52983c474239249fb35b92d53f/research/V128-34-RUEDAS.md).
 
-Agregar el acceso junto a Evidencia para inversores en la navegación autenticada. Usa el directorio assets permitido por el servidor y la política de scripts del mismo origen. Sin datos privados, sin cambios a fichas, precios, sesiones ni órdenes. Los datos son agregados congelados. M124 conserva su identificación real.
+## Qué agrega
 
-Desde esta carpeta correr `python3 prueba.py` con Node disponible. Identificar el dist en el servicio activo. Usar `python3 instalar.py "$DIST_REVISION"` en una copia. Comprobar navegación, ingreso, ambos perfiles, catálogo, GLD, SPY, TLT y un activo fuera del estudio en escritorio y móvil. Comparar la versión activa con la copia original antes de publicar. Usar el mismo instalador con el dist del servicio verificado, conservando el respaldo. Verificar respuesta del recurso, botón, modal, cifras y cierre tras recargar. Para revertir usar `python3 instalar.py "$DIST" --revertir`. No se necesita cambiar DNS ni reemplazar la aplicación.
+* Un acceso "Estudio QTE V128.34" en el menú, debajo de Evidencia para inversores.
+* Una tarjeta dentro de Evidencia, con el total y cada activo: cifras, ocho ruedas, contrafórmulas y etapas de un episodio.
+* Una tarjeta en las fichas de GLD, SPY y TLT. En Pro se abre con las ruedas a la vista; en Amateur, plegada.
 
-Los ensayos locales cubren los agregados, paneles y la instalación reversible en un directorio de prueba. Sólo una comprobación en el servidor acredita la publicación.
+Sólo agregados históricos congelados. No llama a la API ni cambia M124, fichas, precios, sesiones, órdenes o cartera. Español e inglés, como el resto de la demo.
+
+## Uso
+
+Con Node disponible: `python3 prueba.py`. Si se copia `research/resumen34.json` en esta carpeta, también contrasta las ruedas 5 a 8 con el motor.
+
+`python3 instalar.py "$DIST"` instala o actualiza. `python3 instalar.py "$DIST" --revertir` devuelve la página original exacta. Correr en el servidor como usuario `qte`. No requiere reiniciar el servicio. Un release completo nuevo trae su propio `dist`: hay que volver a instalar después.
+
+## Despliegue automático
+
+`.github/workflows/braintechart-deploy.yml` prueba y publica `estudio.js` con una clave que en el servidor sólo puede ejecutar `estado`, `desplegar` y `revertir`. Queda activo cuando el propietario corre una vez `servidor/activar.sh`, que crea la clave, la limita y carga `TRADING_SSH_USER`, `TRADING_SSH_KEY` y `TRADING_KNOWN_HOSTS`. El flujo por cambios se dispara desde `main`.

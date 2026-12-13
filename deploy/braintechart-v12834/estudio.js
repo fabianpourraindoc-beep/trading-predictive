@@ -1,45 +1,142 @@
 (() => {
   'use strict';
-  // Sólo agregados de QTE 35ff95385d036c52983c474239249fb35b92d53f.
-  // Total, algún acierto, [ingresos, propuestas, aciertos] por rueda y motivos al final.
-  const data = {
-    Todos:[293,201,[[34,4,2],[30,1,1],[29,3,0],[26,0,0]],[11,10,4,1]],
-    GLD:[101,66,[[8,0,0],[8,0,0],[8,1,0],[7,0,0]],[4,3,0,0]],
-    SPY:[123,88,[[22,4,2],[18,1,1],[17,2,0],[15,0,0]],[5,6,3,1]],
-    TLT:[69,47,[[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[2,1,1,0]]
+  // QTE V128.34: agregados históricos congelados del motor 35ff95385d036c52983c474239249fb35b92d53f.
+  // Solo lectura: no llama a la API, no cambia M124, fichas, precios, sesiones ni operaciones virtuales.
+  const COMMIT = '35ff953';
+  // n, con algún acierto, ruedas [entran, propuestas, aciertos] y motivos de los silencios finales.
+  // Orden de ruedas: 1, 2, 3, 4, ponderación de la 4, 5, 6, 7, 8.
+  const DATOS = {
+    Todos: [293, 201, [[293,174,112],[119,40,26],[79,19,8],[60,21,8],[39,5,4],[34,4,2],[30,1,1],[29,3,0],[26,0,0]], [11,10,4,1]],
+    GLD: [101, 66, [[101,72,49],[29,10,7],[19,5,1],[14,5,4],[9,1,1],[8,0,0],[8,0,0],[8,1,0],[7,0,0]], [4,3,0,0]],
+    SPY: [123, 88, [[123,68,43],[55,17,11],[38,9,4],[29,7,1],[22,0,0],[22,4,2],[18,1,1],[17,2,0],[15,0,0]], [5,6,3,1]],
+    TLT: [69, 47, [[69,34,20],[35,13,8],[22,5,3],[17,9,3],[8,4,3],[4,0,0],[4,0,0],[4,0,0],[4,0,0]], [2,1,1,0]]
   };
-  function panel(asset) {
-    const [n,w,rounds,reasons]=data[asset];
-    const percent=(100*w/n).toFixed(2).replace('.',',');
-    const body=rounds.map(([a,b,c],i)=>'<tr>'+[i+5,a,b,c,b-c,a-b].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
-    const why=['Sin votos','Un solo voto','Votos opuestos','Neutralización'].map((s,i)=>'<li>'+s+' <b>'+reasons[i]+'</b></li>').join('');
-    return '<h3>'+asset+' · '+percent+' %</h3><p>'+w+' de '+n+' episodios tuvieron algún acierto en distintos horizontes. Quedan '+(n-w)+' pendientes. Esta cobertura histórica no estima la probabilidad de acertar la próxima sesión.</p>'+
-      '<h4>Revisión experimental de las abstenciones</h4><div class="scroll"><table><thead><tr><th>Rueda</th><th>Entran</th><th>Propuestas</th><th>Aciertos</th><th>Errores</th><th>Siguen</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
-      '<h4>Por qué quedaron '+reasons.reduce((a,b)=>a+b)+' abstenciones</h4><ul>'+why+'</ul>';
+  const PRIMERA = {Todos: 178, GLD: 58, SPY: 80, TLT: 40};
+  let elegido = 'Todos';
+
+  const ingles = () => document.documentElement.lang === 'en';
+  const t = (es, en) => ingles() ? en : es;
+  const pct = (a, b) => { const v = (100 * a / b).toFixed(2); return (ingles() ? v : v.replace('.', ',')) + ' %'; };
+  const pro = () => Array.from(document.querySelectorAll('button[aria-pressed=true]')).some(b => b.textContent.trim() === 'Pro');
+
+  function nombres() {
+    const r = n => t('Rueda ', 'Round ') + n;
+    return [r(1), r(2), r(3), r(4), t('Rueda 4 · ponderación', 'Round 4 · weighting'), r(5), r(6), r(7), r(8)];
   }
-  function mount(){
-    const prev=document.getElementById('qte-12834');
-    const anchor=Array.from(document.querySelectorAll('button')).find(b=>['Evidencia para inversores','Investor evidence','Evidence for investors'].includes(b.textContent.trim()));
-    if(!anchor){if(prev)prev.remove();return;}
-    if(prev)return;
-    const host=document.createElement('div'); host.id='qte-12834';
-    const root=host.attachShadow({mode:'open'});
-    root.innerHTML='<style>:host{display:block;font:14px/1.48 system-ui}button{cursor:pointer;border:1px solid #89b9b7;border-radius:8px;padding:9px 12px;background:white;color:#124642;font:inherit;font-weight:600}button[aria-pressed=true],#open{background:#075951;color:white}#open{width:100%;text-align:left;margin:4px 0}dialog{box-sizing:border-box;width:min(650px,94vw);max-height:88dvh;overflow:auto;color:#153449;background:#fff;border:0;border-radius:16px;padding:clamp(14px,3vw,28px);font:15px/1.45 system-ui;text-align:left;white-space:normal}dialog::backdrop{background:#061e32aa}header,nav,li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header,li{justify-content:space-between}h2{font-size:21px}h3{font-size:27px;color:#08675e;margin:16px 0 4px}h4{margin:16px 0 8px}p{margin:6px 0 14px}.scroll{overflow:auto}table{width:100%;font-size:14px;border-collapse:collapse}td,th{padding:7px;text-align:right;border-bottom:1px solid #dae5ea}th{background:#edf6f5}ul{padding:0}li{padding:3px 0}small{color:#446475}</style>'+
-      '<button type="button" id="open" aria-haspopup="dialog">Estudio QTE V128.34</button><dialog aria-labelledby="title"><header><strong>QTE V128.34 · 2012–2024</strong><button type="button" id="close">Cerrar</button></header><h2 id="title">¿Qué pasó después del movimiento brusco?</h2><nav aria-label="Activo"></nav><section aria-live="polite"></section><hr><p>En el conjunto completo, la primera rueda acertó 178 de 293. Las cuatro ruedas extra acertaron 3 de 8 propuestas. En las mismas fechas, la fórmula original acertó 5 de 8. Ninguna propuesta extra superó el control de respaldo histórico.</p><small>Estudio retrospectivo · Sin cambios en las señales M124 ni en las operaciones virtuales · QTE 35ff953</small></dialog>';
-    const dialog=root.querySelector('dialog'), nav=root.querySelector('nav');
-    function choose(name){
-      for(const b of nav.children)b.setAttribute('aria-pressed',String(b.textContent===name));
-      root.querySelector('section').innerHTML=panel(name);
-    }
-    for(const name of Object.keys(data)){
-      const b=document.createElement('button');b.type='button';b.textContent=name;
-      b.onclick=()=>choose(name);nav.append(b);
-    }
-    choose('Todos');
-    root.querySelector('#open').onclick=()=>dialog.showModal();
-    root.querySelector('#close').onclick=()=>dialog.close();
-    anchor.after(host);
+  function tabla(a, desde, hasta) {
+    const cab = [t('Rueda', 'Round'), t('Sesión', 'Session'), t('Entran', 'Enter'), t('Propuestas', 'Proposals'), t('Aciertos', 'Hits'), t('Errores', 'Misses'), t('Siguen', 'Remain')];
+    const ses = [1, 2, 3, 4, 4, 5, 6, 7, 8];
+    return '<div class="tabla-scroll"><table class="tabla"><thead><tr>' + cab.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
+      DATOS[a][2].map(([e, p, h], i) => i < desde || i >= hasta ? '' : '<tr><td>' + nombres()[i] + '</td>' +
+        ['T+' + ses[i], e, p, h, p - h, e - p].map(x => '<td class="dm-num">' + x + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
   }
-  new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});
-  mount();
+  function cifras(a) {
+    const [n, w] = DATOS[a];
+    const silencio = DATOS[a][2][5][0];
+    const c = [[n, t('episodios estudiados', 'episodes studied')], [w, t('con algún acierto histórico', 'with at least one historical hit')],
+      [pct(w, n), t('cobertura histórica acumulada', 'cumulative historical coverage')], [n - w, t('pendientes, sin ningún acierto', 'pending, with no hit')],
+      [silencio, t('abstenciones de referencia', 'reference abstentions')]];
+    return '<div class="q34-cifras">' + c.map(([v, e]) => '<div><strong>' + v + '</strong><span>' + e + '</span></div>').join('') + '</div>';
+  }
+  function aviso(a) {
+    const [n, w] = DATOS[a];
+    return '<p class="aviso aviso-alerta">' + t(
+      pct(w, n) + ' no es la precisión futura. Cuenta los episodios con al menos un acierto en varios intentos sobre sesiones distintas, y más intentos suben ese número por sí solos. En la primera sesión la dirección acertó ' + PRIMERA[a] + ' de ' + n + ' (' + pct(PRIMERA[a], n) + ').',
+      pct(w, n) + ' is not future accuracy. It counts episodes with at least one hit across several attempts on different sessions, and more attempts raise that number by themselves. In the first session, direction was right in ' + PRIMERA[a] + ' of ' + n + ' (' + pct(PRIMERA[a], n) + ').') + '</p>';
+  }
+  function motivos(a) {
+    const m = DATOS[a][3], e = [t('Sin voto direccional', 'No directional vote'), t('Un solo voto', 'A single vote'), t('Votos opuestos', 'Opposing votes'), t('Neutralización', 'Neutralisation')];
+    return '<p>' + t('Silencios al final de la octava rueda: ', 'Still silent after round eight: ') + m.reduce((x, y) => x + y) + ' (' + e.map((x, i) => x.toLowerCase() + ' ' + m[i]).join(', ') + ').</p>';
+  }
+  function ruedas(a) {
+    return '<h3><span class="estado estado-info">' + t('Histórico', 'Historical') + '</span> ' + t('Ruedas 1 a 4', 'Rounds 1 to 4') + '</h3>' + tabla(a, 0, 5) +
+      '<h3><span class="estado estado-peligro">' + t('Experimental, no adoptado', 'Experimental, not adopted') + '</span> ' + t('Ruedas 5 a 8', 'Rounds 5 to 8') + '</h3>' + tabla(a, 5, 9) + motivos(a);
+  }
+  const FASES = () => [
+    [t('Gestación', 'Gestation'), t('Lo que se preparaba antes del salto. Hay 1.671 antecedentes fechados de 514 fuentes, pero solo 23 de los 293 episodios tienen su duración documentada. No vota en ningún pronóstico.', 'What was building up before the jump. There are 1,671 dated antecedents from 514 sources, but only 23 of the 293 episodes have a documented duration. It casts no vote in any forecast.')],
+    [t('Manifestación', 'Manifestation'), t('El día T, cuando el precio se mueve con brusquedad. Es el punto de partida de cada episodio.', 'Day T, when the price moves sharply. It is the starting point of every episode.')],
+    [t('Desarrollo', 'Development'), t('Las sesiones T+1 a T+8, donde se consulta rueda por rueda solo a los episodios que siguen en silencio.', 'Sessions T+1 to T+8, where each round only consults the episodes still silent.')],
+    [t('Propagación', 'Propagation'), t('Cómo se mueven los otros dos activos. En 25 de las 34 abstenciones iban alineados y en 9 se oponían sin compensarse lo suficiente.', 'How the other two assets move. In 25 of the 34 abstentions they were aligned and in 9 they opposed without offsetting enough.')],
+    [t('Compensación', 'Offsetting'), t('Los otros dos activos se mueven en sentidos opuestos y casi se anulan. Ocurrió en 89 de los 293 episodios.', 'The other two assets move in opposite directions and nearly cancel out. It happened in 89 of the 293 episodes.')],
+    [t('Extinción', 'Extinction'), t('El impulso pierde al menos la mitad de su máximo. Al cierre de T+3 estaban así 17 de los 60 episodios consultados; 38 seguían activos.', 'The impulse loses at least half of its maximum. At the T+3 close, 17 of the 60 episodes consulted were there; 38 were still active.')],
+    [t('Reactivación', 'Reactivation'), t('El precio recupera más de esa mitad. Ocurrió en 5 de esos 60, con 2 aciertos: recuperar el nivel no anticipa la sesión siguiente.', 'The price recovers more than that half. It happened in 5 of those 60, with 2 hits: regaining the level does not anticipate the next session.')]
+  ];
+  function contraformulas() {
+    return '<h3>' + t('Contrafórmulas: ¿y si se invertía el pronóstico?', 'Counter-formulas: what if the forecast was inverted?') + '</h3><ul>' + [
+      t('Invertir siempre que había compensación cambiaba 89 pronósticos de la primera sesión: corregía 43 errores y perdía 45 aciertos.', 'Inverting whenever there was offsetting changed 89 first-session forecasts: it fixed 43 misses and lost 45 hits.'),
+      t('Entre las 119 abstenciones alcanzaba a 40: la inversa acertaba 24 en T+1 y 26 en T+2. No tuvo respaldo histórico suficiente para activarse.', 'Among the 119 abstentions it reached 40: the inverse was right in 24 at T+1 and 26 at T+2. It lacked enough historical support to be enabled.'),
+      t('Las ruedas 5 a 8 hicieron 8 propuestas y acertaron 3. La fórmula original, en esas mismas fechas, acertó 5.', 'Rounds 5 to 8 made 8 proposals and got 3 right. The original formula, on the same dates, got 5 right.')
+    ].map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  }
+  const pie = () => '<p class="muted">' + t('Estudio retrospectivo 2012–2024 sobre GLD, SPY y TLT, sin validación independiente. La señal operativa sigue siendo M124 y no cambia con este estudio. Sin dinero real. Motor QTE ', 'Retrospective study 2012–2024 on GLD, SPY and TLT, without independent validation. The operating signal is still M124 and this study does not change it. No real money. QTE engine ') + COMMIT + '.</p>';
+
+  function evidencia() {
+    const b = Object.keys(DATOS).map(a => '<button type="button" class="btn btn-chico ' + (a === elegido ? '' : 'btn-secundario') + '" aria-pressed="' + (a === elegido) + '" data-q34="' + a + '">' + (a === 'Todos' ? t('Todos', 'All') : a) + '</button>').join(' ');
+    return '<h2>QTE V128.34 · ' + t('qué pasó después de cada movimiento brusco', 'what happened after each sharp move') + '</h2>' +
+      '<p class="q34-activos" role="group" aria-label="' + t('Activo', 'Asset') + '">' + b + '</p>' + cifras(elegido) + aviso(elegido) + ruedas(elegido) + contraformulas() +
+      '<h3>' + t('Las etapas de un episodio', 'The stages of an episode') + '</h3><dl class="q34-fases">' + FASES().map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl>' + pie();
+  }
+  function ficha(a) {
+    return '<h2>' + t('Estudio histórico V128.34 de ', 'V128.34 historical study of ') + a + '</h2><p><span class="estado estado-info">' + t('Histórico', 'Historical') + '</span> ' +
+      t('No es la señal de esta ficha: la señal operativa es M124.', 'This is not the signal on this page: the operating signal is M124.') + '</p>' + cifras(a) + aviso(a) +
+      '<details' + (pro() ? ' open' : '') + '><summary>' + t('Ver las ocho ruedas', 'See the eight rounds') + '</summary>' + ruedas(a) + '</details>' +
+      '<p><button type="button" class="btn btn-chico btn-secundario" data-q34-ir>' + t('Ver el estudio completo', 'See the full study') + '</button></p>' + pie();
+  }
+
+  const ESTILO = '.q34-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0}.q34-cifras>div{border:1px solid var(--borde);border-radius:var(--radio);padding:10px 12px;background:var(--superficie-2)}.q34-cifras strong{display:block;font-size:var(--t-xl);line-height:1.2}.q34-cifras span{font-size:var(--t-s);color:var(--texto-2)}.q34-activos{display:flex;flex-wrap:wrap;gap:6px}[data-q34-panel]{scroll-margin-top:16px;margin-bottom:16px}[data-q34-panel] .tabla-scroll{overflow-x:auto}[data-q34-panel] table{width:100%}[data-q34-panel] h3{margin:18px 0 8px}[data-q34-panel] summary{cursor:pointer;font-weight:600;padding:8px 0}.q34-fases{display:grid;grid-template-columns:minmax(110px,150px) 1fr;gap:8px 14px;margin:0}.q34-fases dt{font-weight:600}.q34-fases dd{margin:0}@media(max-width:560px){[data-q34-panel] .tabla th,[data-q34-panel] .tabla td{padding:7px 3px;font-size:.74rem;min-width:0}[data-q34-panel] .tabla{min-width:0}[data-q34-panel] .tabla :is(th,td):nth-child(2){display:none}.q34-fases{grid-template-columns:1fr;gap:2px}.q34-fases dd{margin-bottom:10px}}';
+
+  function poner(id, padre, antes, clave, html) {
+    let n = document.getElementById(id);
+    if (n && n.parentElement !== padre) { n.remove(); n = null; }
+    if (n && n.dataset.clave === clave) return n;
+    if (!n) { n = document.createElement('section'); n.id = id; n.className = 'tarjeta'; n.dataset.q34Panel = ''; padre.insertBefore(n, antes); }
+    n.dataset.clave = clave;
+    n.innerHTML = html;
+    return n;
+  }
+  const quitar = id => { const n = document.getElementById(id); if (n) n.remove(); };
+  function mostrar() {
+    const ver = () => { const n = document.getElementById('q34-evidencia'); if (n) n.scrollIntoView({block: 'start'}); return !!n; };
+    const menu = document.querySelector('.ly-menu-boton[aria-expanded=true]'); if (menu) menu.click();
+    location.hash = '#/inversor';
+    let k = 0; const id = setInterval(() => { if (ver() || ++k > 40) clearInterval(id); }, 150);
+  }
+  function montar() {
+    const idioma = document.documentElement.lang;
+    const nav = document.querySelector('[data-nav="inversor"]');
+    let b = document.getElementById('q34-nav');
+    if (nav && (!b || b.previousElementSibling !== nav)) {
+      if (b) b.remove();
+      b = document.createElement('button'); b.id = 'q34-nav'; b.type = 'button'; nav.after(b);
+    }
+    if (b) { const txt = t('Estudio QTE V128.34', 'QTE V128.34 study'); if (b.textContent !== txt) b.textContent = txt; }
+
+    const inv = document.querySelector('[data-testid="inversor"]');
+    if (inv) poner('q34-evidencia', inv, inv.querySelector(':scope > section:not([data-q34-panel])'), idioma + elegido, evidencia());
+
+    const m = /^#\/ficha\/P(?:%3A|:)(GLD|SPY|TLT)$/i.exec(location.hash);
+    const art = document.querySelector('article.dm-ficha');
+    const sim = art && art.querySelector('.dm-simbolo');
+    const a = m && m[1].toUpperCase();
+    if (a && sim && sim.textContent.trim().startsWith(a)) poner('q34-ficha', art, art.querySelector(':scope > .dm-virtual'), idioma + a + pro(), ficha(a));
+    else quitar('q34-ficha');
+  }
+  document.addEventListener('click', e => {
+    const x = e.target instanceof Element && e.target.closest('[data-q34],[data-q34-ir],#q34-nav');
+    if (!x) return;
+    if (x.dataset.q34) {
+      elegido = x.dataset.q34; montar();
+      const n = document.querySelector('[data-q34="' + elegido + '"]'); if (n) n.focus({preventScroll: true});
+    } else {
+      const s = /#\/ficha\/P(?:%3A|:)(GLD|SPY|TLT)/i.exec(location.hash);
+      elegido = x.id !== 'q34-nav' && s ? s[1].toUpperCase() : 'Todos';
+      mostrar(); montar();
+    }
+  });
+  const css = document.createElement('style'); css.textContent = ESTILO; document.head.append(css);
+  let pedido = false;
+  new MutationObserver(() => { if (!pedido) { pedido = true; setTimeout(() => { pedido = false; montar(); }, 30); } })
+    .observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['lang', 'aria-pressed']});
+  window.addEventListener('hashchange', montar);
+  montar();
 })();

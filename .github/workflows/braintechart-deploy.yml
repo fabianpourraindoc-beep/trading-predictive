@@ -1,0 +1,45 @@
+name: Trading Braintechart - despliegue
+# Manual hasta que el propietario cargue los secretos con deploy/braintechart-v12834/servidor/activar.sh.
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        type: choice
+        options: [estado, desplegar, revertir]
+        default: estado
+  push:
+    branches: [main]
+    paths: [deploy/braintechart-v12834/estudio.js]
+permissions:
+  contents: read
+concurrency: trading-braintechart
+jobs:
+  despliegue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ACCION: ${{ github.event_name == 'push' && 'desplegar' || inputs.accion }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Pruebas
+        working-directory: deploy/braintechart-v12834
+        run: python3 prueba.py
+      - name: Servidor
+        env:
+          USUARIO: ${{ secrets.TRADING_SSH_USER }}
+          CLAVE: ${{ secrets.TRADING_SSH_KEY }}
+          HOSTS: ${{ secrets.TRADING_KNOWN_HOSTS }}
+        run: |
+          test -n "$USUARIO" && test -n "$CLAVE" && test -n "$HOSTS" || { echo "Faltan los secretos TRADING_*"; exit 1; }
+          umask 077; D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
+          printf '%s\n' "$CLAVE" > "$D/k"; printf '%s\n' "$HOSTS" > "$D/h"
+          ssh -T -i "$D/k" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$D/h" \
+            "$USUARIO@159.203.102.92" "$ACCION" < deploy/braintechart-v12834/estudio.js
+      - name: Comprobar el dominio público
+        if: env.ACCION == 'desplegar'
+        run: |
+          N=qte12834-$(sha256sum deploy/braintechart-v12834/estudio.js | cut -c1-16).js
+          curl -fsS https://trading.braintechart.com/ | grep -F "$N"
+          curl -fsS "https://trading.braintechart.com/assets/$N" | cmp - deploy/braintechart-v12834/estudio.js

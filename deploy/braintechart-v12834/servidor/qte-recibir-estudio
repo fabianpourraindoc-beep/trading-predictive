@@ -1,0 +1,45 @@
+#!/usr/bin/python3 -I
+"""Único comando permitido a la clave de GitHub Actions. Corre como usuario qte mediante sudo.
+
+Acciones: estado | desplegar (estudio.js por stdin) | revertir. No abre shell ni acepta rutas.
+"""
+import hashlib, sys, urllib.request
+from pathlib import Path
+sys.path.insert(0, '/usr/local/lib/qte-estudio')
+from instalar import TAG, install
+
+DIST = Path('/opt/qte/current/dist')
+LIMITE = 200_000
+
+def servido():
+    html = urllib.request.urlopen('http://127.0.0.1:8090/', timeout=10).read()
+    tags = TAG.findall(html)
+    if not tags:
+        return 'original'
+    ruta = tags[0].split(b'"')[1].decode()
+    js = urllib.request.urlopen('http://127.0.0.1:8090' + ruta, timeout=10).read()
+    if hashlib.sha256(js).hexdigest()[:16] not in ruta:
+        raise ValueError('El recurso servido no coincide con su huella')
+    return ruta.rsplit('/', 1)[1]
+
+accion = sys.argv[1] if len(sys.argv) == 2 else ''
+if accion == 'estado':
+    print(servido())
+elif accion == 'revertir':
+    install(DIST, True)
+    print(servido())
+elif accion == 'desplegar':
+    js = sys.stdin.buffer.read(LIMITE + 1)
+    if not 1000 < len(js) <= LIMITE or b'QTE V128.34' not in js:
+        sys.exit('Archivo rechazado')
+    previa = (DIST / 'demo.html').read_bytes()
+    nombre = install(DIST, js=js)
+    try:
+        if servido() != nombre:
+            raise ValueError('No se sirve la versión nueva')
+    except Exception as e:
+        (DIST / 'demo.html').write_bytes(previa)
+        sys.exit(f'Reversión automática: {e}')
+    print(nombre)
+else:
+    sys.exit('Acción no permitida')
