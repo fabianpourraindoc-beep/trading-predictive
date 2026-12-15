@@ -7,7 +7,8 @@
   var esc = Q.esc, $ = function (s, r) { return (r || document).querySelector(s); };
   var datos = null, pestana = "config";
   var ERR = {frecuencia_invalida: "Frecuencia no válida.", hora_invalida: "Hora no válida (HH:MM).", horarios_invalidos: "Horarios no válidos (HH:MM, hasta 12).",
-    zona_invalida: "Zona horaria no válida.", correo_invalido: "La dirección de correo no es válida.", falta_correo: "Para recibir por correo, escribí tu dirección.",
+    zona_invalida: "Zona horaria no válida.", correo_invalido: "La dirección de correo no es válida.", falta_correo: "Para recibir por correo, escribí tu dirección.", whatsapp_invalido: "El número de WhatsApp debe tener formato internacional (+54911…).",
+    falta_whatsapp: "Para recibir por WhatsApp, escribí tu número.", zeroph_invalido: "Usuario de ZEROPH no válido.", falta_zeroph: "Para recibir por ZEROPH, escribí tu usuario.",
     limite_pruebas: "Ya pediste 5 informes de prueba en la última hora. Probá más tarde.", horizonte_max_invalido: "Horizonte no válido (1 a 400 sesiones).",
     variacion_min_invalido: "Variación no válida (0 a 100 %)."};
 
@@ -85,11 +86,14 @@
       chk("canal", "web", p.canales.indexOf("web") >= 0, "Dentro del website", false, c.web.nota) +
       chk("canal", "push", p.canales.indexOf("push") >= 0, "Notificación push (con la página cerrada)", false, c.push.disponible ? c.push.nota : "No configurado en este servidor.") +
       chk("canal", "correo", p.canales.indexOf("correo") >= 0, "Correo electrónico", false, c.correo.nota) +
-      chk("canal", "whatsapp", false, "WhatsApp", true, c.whatsapp.nota) + chk("canal", "zeroph", false, "ZEROPH", true, c.zeroph.nota) + "</div>" +
+      chk("canal", "whatsapp", p.canales.indexOf("whatsapp") >= 0, "WhatsApp", false, c.whatsapp.nota) +
+      chk("canal", "zeroph", p.canales.indexOf("zeroph") >= 0, "ZEROPH", false, c.zeroph.nota) + "</div>" +
       "<div class='av-fila'><label>Correo de recepción <input id='avCorreo' type='email' maxlength='200' placeholder='" +
       (p.correo_configurado ? "guardado: " + esc(p.correo) + " (escribí uno nuevo para cambiarlo)" : "tu@correo.com") + "'></label>" +
       (p.correo_configurado ? "<label class='av-chk'><input type='checkbox' id='avBorrarCorreo'> Borrar mi correo guardado</label>" : "") + "</div>" +
-      "<p class='nota'>Por privacidad, el correo guardado se muestra enmascarado.</p></fieldset>";
+      "<div class='av-fila'><label>WhatsApp (formato internacional) <input id='avWa' maxlength='20' placeholder='" + (p.whatsapp ? "guardado: " + esc(p.whatsapp) : "+54 9 11 …") + "'></label>" +
+      "<label>Usuario de ZEROPH <input id='avZe' maxlength='80' value='" + esc(p.zeroph || "") + "'></label></div>" +
+      "<p class='nota'>Por privacidad, el correo y el teléfono guardados se muestran enmascarados.</p></fieldset>";
     h += "<fieldset><legend>4 · Sobre qué</legend><div class='av-fila'><label>Alcance <select id='avAlcance'>" +
       [["todos", "Todos los activos"], ["wallet", "Únicamente mi wallet"], ["observados", "Únicamente mis Observados"], ["especificos", "Activos específicos"]].map(function (o) {
         return "<option value='" + o[0] + "'" + (p.alcance === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
@@ -123,6 +127,8 @@
       mercados: valores("merc"), paises: valores("pais"), sectores: String($("#avSectores").value || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean),
       riesgo_max: $("#avRiesgo").value, horizonte_max: $("#avHoriz").value, variacion_min: $("#avVar").value, combinaciones: valores("combo")};
     var nuevo = $("#avCorreo").value.trim(); if (nuevo) b.correo = nuevo;
+    var wa = $("#avWa").value.trim(); if (wa) b.whatsapp = wa;
+    b.zeroph = $("#avZe").value.trim();
     if ($("#avBorrarCorreo") && $("#avBorrarCorreo").checked) { b.correo = ""; b.canales = b.canales.filter(function (x) { return x !== "correo"; }); }
     if (!b.categorias.length) { msg("Elegí al menos un tipo de información.", true); return; }
     Q.api("avisado", b).then(function (r) { datos = r; pintar(); msg("✔ Configuración guardada en el servidor, en tu cuenta. Ya rige en todos los productos."); })
@@ -147,7 +153,7 @@
         e.map(function (x) {
           return "<details class='av-env" + (x.canal === "web" && !x.leido ? " nuevo" : "") + "'><summary><b>" + esc(x.asunto) + "</b> · " + esc(x.canal) + " · " + (EST[x.estado] || esc(x.estado)) +
             " · " + esc((x.ts || "").replace("T", " ").replace("Z", " UTC")) + (x.intentos > 1 ? " · " + x.intentos + " intentos" : "") + "</summary>" +
-            (x.error ? "<p class='mal'>" + esc(x.error) + "</p>" : "") + "<pre class='av-pre'>" + esc(x.texto) + "</pre></details>"; }).join("")
+            (x.error ? "<p class='mal'>" + esc(x.error) + "</p>" : "") + (x.ref_proveedor ? "<p class='nota'>Comprobante del proveedor: <code>" + esc(x.ref_proveedor) + "</code></p>" : "") + "<pre class='av-pre'>" + esc(x.texto) + "</pre></details>"; }).join("")
         : "<p class='vacio'>Todavía no hay avisos. Guardá tu configuración y pedí un informe de prueba.</p>";
       if (datos.sin_leer) Q.api("avisado/leidos", {}).then(function () { $("#avN").textContent = ""; datos.sin_leer = 0; }).catch(function () {});
     }).catch(function (er) { $("#avCuerpo").innerHTML = "<p class='mal'>" + esc(er.message) + "</p>"; });
