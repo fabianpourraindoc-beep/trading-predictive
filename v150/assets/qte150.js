@@ -266,6 +266,40 @@
     if (f.p_movimiento != null) out += "<div class='lin'>Probabilidad de que el precio se mueva al menos ±" + num(m.U, 1) + " % en " + m.H + " sesiones (en cualquier sentido): <b>" + pct(f.p_movimiento, 0) + "</b></div>";
     return out;
   }
+  function contexto(f) {
+    /* brief: qué espera el motor, por qué (evidencia medida), contexto de mercado, qué lo haría fallar y cuándo se invalida */
+    if (AP) return "";
+    var d = f.decision || {}, m = f.metrica || {}, U = m.U, H = m.H, vD = (f.variables || {}).D || {}, e = vD.efectividad_historica || {}, ad = vD.admision || {};
+    var c = ((f.grafico || {}).cierres || []), n = c.length, ult = n ? c[n - 1] : f.precio;
+    function varN(k) { return n > k ? (ult / c[n - 1 - k] - 1) * 100 : null; }
+    var v5 = varN(5), v20 = varN(20), r = f.riesgometro || {};
+    var CL = {ACCION: "acción", ETF: "ETF", BONO: "bono / fondo de bonos", CRIPTO: "criptomoneda", INDICE: "índice", DIVISA: "divisa", MATERIA: "materia prima"};
+    var sim = esc(f.simbolo), baja = d.sentido === "baja", det = d.origen === "determinada" || d.origen === "subalerta";
+    var p = [];
+    if (d.sentido && det) {
+      p.push("<b>Qué esperamos.</b> QTE determinó que " + sim + " tiene más chances de <b class='" + (baja ? "mal" : "ok") + "'>" + (baja ? "bajar" : "subir") + "</b>: si en las próximas " + H + " sesiones el precio se mueve al menos ±" + num(U, 1) + " %, la probabilidad de que sea " + (baja ? "hacia abajo" : "hacia arriba") + " es " + pS(d.p_sentido) + ".");
+      var ev = [];
+      if (d.n_situacion) ev.push("el precio está hoy en un estado que se repitió " + num(d.n_situacion, 0) + " veces en su historia, y en esas ocasiones " + pct(d.p_situacion, 0) + " de los movimientos fueron " + (baja ? "a la baja" : "al alza"));
+      if (e.con_movimiento) ev.push("medido fuera de muestra (sin mirar el futuro), cuando el precio se movió el motor acertó el sentido " + pct(e.tasa_si_hay_movimiento, 0) + " de las veces en " + num(e.con_movimiento, 0) + " casos, contra " + pct(e.control_si_hay_movimiento, 0) + " de un control que siempre elige el sentido más frecuente");
+      if (ad.casos) ev.push("en sus últimos " + num(ad.casos, 0) + " casos la fórmula acertó " + ad.aciertos + " veces contra " + ad.control + " del control: por eso quedó habilitada (determinada)");
+      if (d.subalerta) ev.push("la dirección se resolvió por profundización: " + d.subalerta.aciertos + " aciertos contra " + d.subalerta.control + " del control en " + d.subalerta.n + " casos");
+      p.push("<b>Por qué lo creemos.</b> " + ev.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }).join(". ") + ".");
+      var vent = (e.tasa_si_hay_movimiento != null && e.control_si_hay_movimiento != null) ? 100 * (e.tasa_si_hay_movimiento - e.control_si_hay_movimiento) : null;
+      if (vent != null) p.push("<b>Qué tan fuerte es la señal.</b> La ventaja sobre el control es de " + num(vent, 1) + " puntos: " + (vent >= 8 ? "clara" : vent >= 3 ? "moderada" : "chica; tomala como una inclinación, no como una certeza") + "." +
+        (f.p_movimiento != null ? " Además, la probabilidad de que el precio se mueva ±" + num(U, 1) + " % en " + H + " sesiones es " + pct(f.p_movimiento, 0) + (f.p_movimiento < 0.4 ? ": lo más probable es que se quede dentro de esa banda." : ".") : ""));
+    } else if (d.sentido) {
+      p.push("<b>Qué esperamos.</b> La fórmula de dirección apunta " + (baja ? "a la baja" : "al alza") + ", pero todavía no superó a su control en los casos previos: no hay una dirección determinada para " + sim + ". El motor la sigue investigando.");
+    } else {
+      p.push("<b>Qué esperamos.</b> Hoy el motor no ve una dirección para " + sim + " con ventaja comprobada. No se fuerza una predicción.");
+    }
+    p.push("<b>Contexto de mercado.</b> " + sim + " (" + esc(CL[f.clase] || f.clase || "activo") + ") cerró en " + num(f.precio, 4) + " " + esc(f.moneda || "") + " el " + esc(f.fecha_datos) + "." +
+      (v5 != null ? " Últimas 5 sesiones: " + (v5 >= 0 ? "+" : "") + num(v5, 2) + " %." : "") + (v20 != null ? " Últimas 20 sesiones: " + (v20 >= 0 ? "+" : "") + num(v20, 2) + " %." : "") +
+      (r.sigma20_pct != null ? " Oscilación diaria típica: " + num(r.sigma20_pct, 2) + " % (volatilidad " + (r.nivel === "alto" ? "alta" : r.nivel === "bajo" ? "baja" : "media") + " para su historia)." : ""));
+    if (f.motor_vigente && f.motor_vigente.accion_5 && f.motor_vigente.accion_5 !== "SIN_DATOS") p.push("<b>Segunda opinión.</b> El motor vigente (m124) da P(sube en 5 sesiones) " + pct(f.motor_vigente.p_subir_5) + " frente a " + pct(f.motor_vigente.azar) + " del azar.");
+    if ((f.fuerzas_contrarias || []).length) p.push("<b>Qué podría hacerlo fallar.</b> " + f.fuerzas_contrarias.map(esc).join(" "));
+    if (d.sentido && det) p.push("<b>Cuándo deja de valer.</b> Si el precio cruza primero " + (baja ? "+" : "−") + num(U, 1) + " % (" + num(f.precio * (1 + (baja ? 1 : -1) * U / 100), 4) + "), la predicción falló; si pasan " + H + " sesiones sin cruzar ±" + num(U, 1) + " %, no hubo movimiento y se reevalúa. Los acontecimientos y noticias del activo todavía no están integrados en Trading Predictive.");
+    return "<details class='contexto'><summary>📋 Contexto · por qué creemos que va a pasar <span class='nota'>(tocá para desplegar)</span></summary>" + p.map(function (x) { return "<p>" + x + "</p>"; }).join("") + "</details>";
+  }
   function riesgo(f) {
     var r = f.riesgometro; if (!r) return "";
     var pos = {bajo: 15, medio: 50, alto: 85}[r.nivel]; if (pos == null) pos = 50;
@@ -736,7 +770,7 @@
         "<button data-a='profundizar'>Profundizar</button>";
       var notif = "<label class='switch'><input type='checkbox' id='swNotif'" + (f.notificar ? " checked" : "") + "> <span>🔔 Notificarme cuando " + (AP ? "QTE resuelva este partido" : "pueda subir o bajar") + "</span></label>";
       b.innerHTML = "<button class='cerrar' id='cerrar'>Cerrar</button><h2>" + titulo + "</h2><div>" + chips(f) + "</div>" +
-        "<div class='dos'><div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f, 190)) + decision(f) + riesgo(f) + recomendacion(f) +
+        contexto(f) + "<div class='dos'><div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f, 190)) + decision(f) + riesgo(f) + recomendacion(f) +
         "<div class='acciones'>" + botones + "</div>" + notif +
         "<details class='desp' open><summary>Variables D · M · T</summary>" + tablaVars(f) + "</details>" +
         "<details class='desp'><summary>Fundamentos y acontecimientos</summary>" + (fund || "") + (ev ? "<ul class='ev'>" + ev + "</ul>" : "<p class='nota'>Sin acontecimientos fechados en la ventana.</p>") + "</details>" +
