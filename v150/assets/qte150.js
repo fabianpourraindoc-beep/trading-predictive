@@ -48,7 +48,7 @@
   function iniciar() {
     $("#login").classList.add("oculto"); $("#app").classList.remove("oculto");
     api("../api/demo/sesion").then(function (s) { $("#usuario").textContent = s.usuario || ""; }).catch(function () {});
-    $("#modo").value = estado.modo; armarTabs(); ir(MODOS[estado.modo][estado.modo === "inicial" ? 1 : 0]);
+    $("#modo").value = estado.modo; armarTabs(); ir(location.hash === "#alertas" ? "alertas" : MODOS[estado.modo][estado.modo === "inicial" ? 1 : 0]);
     vigilar(); setInterval(vigilar, 60000);
   }
   $("#formLogin").addEventListener("submit", function (ev) {
@@ -320,6 +320,7 @@
     if (activo && "Notification" in window && Notification.permission === "default") Notification.requestPermission();
     return api("notificar", {id: f.id, activo: !!activo}).then(function () {
       toast(activo ? "Notificaciones activadas para " + (f.simbolo || f.id) + ". Te aviso cuando el motor vea que puede subir o bajar." : "Notificaciones desactivadas.");
+      if (activo && PUSH_OK) estadoPush().then(function (st) { if (st.clave && !st.suscripto) activarPush().then(function () { toast("También te llegarán con la página cerrada."); }).catch(function () {}); }).catch(function () {});
       if ($("#modal").classList.contains("on")) abrir(f.id);
       vigilar();
     }).catch(function (e) { toast("Error: " + e.message); });
@@ -346,6 +347,29 @@
     $("#nalertas").textContent = n ? n : "";
     document.querySelectorAll(".nalert").forEach(function (x) { x.textContent = n ? n : ""; });
   }
+  /* avisos con la página cerrada (Web Push estándar, VAPID): el servidor solo conoce la dirección cifrada que da el navegador */
+  var PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  function b64u(s) { var p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function registroSW() { return navigator.serviceWorker.register("../assets/qte150_sw.js", {scope: "../assets/"}); }
+  function estadoPush() {
+    if (!PUSH_OK) return Promise.resolve({soporte: false});
+    return Promise.all([api("push/clave"), navigator.serviceWorker.getRegistration("../assets/").then(function (r) { return r ? r.pushManager.getSubscription() : null; })])
+      .then(function (x) { return {soporte: true, clave: x[0].clave, dispositivos: x[0].dispositivos, suscripto: !!x[1], sub: x[1]}; });
+  }
+  function activarPush() {
+    return api("push/clave").then(function (k) {
+      if (!k.clave) throw new Error("los avisos con la página cerrada no están configurados en el servidor");
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== "granted") throw new Error("el navegador no dio permiso para notificaciones");
+        return registroSW().then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+          return reg.pushManager.getSubscription().then(function (s) { return s || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(k.clave)}); });
+        }).then(function (s) { var j = s.toJSON(); return api("push/suscribir", {endpoint: j.endpoint, keys: j.keys}); });
+      });
+    });
+  }
+  function desactivarPush(st) {
+    return st.sub.unsubscribe().then(function () { return api("push/baja", {endpoint: st.sub.endpoint}); });
+  }
   $("#campana").addEventListener("click", function () { if (MODOS[estado.modo].indexOf("alertas") >= 0) ir("alertas"); });
   VISTAS.alertas = function () {
     return api("alertas").then(function (a) {
@@ -357,6 +381,20 @@
         "<div class='kpi'><small>Notificaciones del navegador: <span class='av'>" + ({granted: "activadas", denied: "bloqueadas (habilitalas en tu navegador)", "default": "sin activar", no: "no disponibles"}[perm]) + "</span></small>" +
         (perm === "default" ? "<div class='acciones'><button class='p' id='permNotif'>Activar notificaciones</button></div>" : "") + "</div></div>";
       var p = $("#permNotif"); if (p) p.addEventListener("click", function () { Notification.requestPermission().then(function () { ir("alertas"); }); });
+      var caja = el("section", {class: "seccion push"}, "<header><h2>🔔 Avisos con la página cerrada</h2></header><p class='nota'>Cargando…</p>");
+      c.appendChild(caja);
+      estadoPush().then(function (st) {
+        if (!st.soporte) { caja.innerHTML = "<header><h2>🔔 Avisos con la página cerrada</h2></header><p class='nota'>Este navegador no admite avisos push. En iPhone funcionan si agregás esta página a la pantalla de inicio (Compartir → Agregar a inicio) y la abrís desde ahí.</p>"; return; }
+        if (!st.clave) { caja.innerHTML = "<header><h2>🔔 Avisos con la página cerrada</h2></header><p class='nota'>No configurados en este servidor.</p>"; return; }
+        caja.innerHTML = "<header><h2>🔔 Avisos con la página cerrada</h2><span class='nota'>" + (st.dispositivos || 0) + " dispositivo(s) activos en tu usuario</span></header>" +
+          "<p class='nota'>Te llegan como notificación del sistema aunque cierres la página: riesgo de baja en tu wallet y movimientos posibles de los observados con aviso activado. El motor los revisa cada 10 minutos y cada aviso se manda una sola vez.</p>" +
+          "<div class='acciones'>" + (st.suscripto ? "<b class='ok'>Activados en este dispositivo.</b> <button id='pushPrueba' class='p'>Enviar aviso de prueba</button><button id='pushNo'>Desactivar en este dispositivo</button>"
+            : "<button id='pushSi' class='p'>Activar avisos en este dispositivo</button>") + "</div><p id='pushEstado' class='nota'></p>";
+        var e = $("#pushEstado");
+        var si = $("#pushSi"); if (si) si.addEventListener("click", function () { e.textContent = "Activando…"; activarPush().then(function () { toast("Avisos activados en este dispositivo."); ir("alertas"); }).catch(function (er) { e.textContent = "No se pudo: " + er.message; }); });
+        var no = $("#pushNo"); if (no) no.addEventListener("click", function () { desactivarPush(st).then(function () { toast("Avisos desactivados en este dispositivo."); ir("alertas"); }); });
+        var pr = $("#pushPrueba"); if (pr) pr.addEventListener("click", function () { e.textContent = "Enviando…"; api("push/prueba", {}).then(function (x) { e.textContent = "Enviado. Debería llegarte en unos segundos" + (x.alertas_encoladas ? " (más " + x.alertas_encoladas + " alertas pendientes)." : "."); }).catch(function (er) { e.textContent = "Error: " + er.message; }); });
+      }).catch(function () { caja.innerHTML = "<p class='nota'>No se pudo consultar el estado de los avisos.</p>"; });
       if (!a.alertas.length) {
         c.appendChild(el("section", {class: "seccion"}, "<p class='vacio'>Sin alertas por ahora. " + (a.wallet ? "" : "Agregá activos a tu wallet (podés cargar una wallet de ejemplo) ") + (a.observados ? "" : "u observá activos para recibir avisos de suba o baja.") + "</p>"));
         return;
