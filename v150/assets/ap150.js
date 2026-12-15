@@ -191,7 +191,28 @@
         "<td>" + (o.mejor_cuota ? "<b>" + num(o.mejor_cuota, 2) + "</b> " + linkCasa(o.mejor_casa) : "<span class='nota'>sin cuota en la fuente</span>") + "</td><td><button data-op='" + i + "' class='" + (OP === o.clave ? "p" : "") + "'>Ver casas y simular</button></td></tr>";
     }).join("") + "</table>";
     var o = ops.filter(function (x) { return x.clave === OP; })[0];
+    var rm = riesgometro(ops);
+    if (rm) tabla = "<div class='tablarm'><div>" + tabla + "</div>" + rm + "</div>";
     return cab + tabla + (o ? detalleOpcion(m, o) : "<p class='nota'>Elegí una opción para ver cada casa, la diferencia con QTE y simular tu importe.</p>");
+  }
+  function riesgometro(ops) {
+    /* eje fijo: primera opción a la izquierda, última a la derecha (y el empate al centro si hay 3). La aguja es el promedio ponderado de la posición de cada resultado. */
+    if (!ops || ops.length < 2 || ops.length > 3) return "";
+    var pos = ops.length === 3 ? [0, 0.5, 1] : [0, 1];
+    function aguja(ps) { var t = 0, sm = 0; ps.forEach(function (p, i) { if (p != null) { t += p * pos[i]; sm += p; } }); return sm ? t / sm : null; }
+    var q = ops.map(function (o) { return o.q; });
+    var casa = ops.map(function (o) { var c = (o.casas || []).map(function (x) { return x.ajustada; }).filter(function (x) { return x != null; }); return c.length ? c.reduce(function (a, b) { return a + b; }, 0) / c.length : null; });
+    var aq = aguja(q), ac = casa.every(function (x) { return x != null; }) ? aguja(casa) : null;
+    var W = 300, x = function (v) { return 10 + (W - 20) * v; };
+    var zonas = ops.length === 3 ? [[0, 1 / 3, "#2e7d32"], [1 / 3, 2 / 3, "#616161"], [2 / 3, 1, "#1565c0"]] : [[0, 0.5, "#2e7d32"], [0.5, 1, "#1565c0"]];
+    var svg = "<svg viewBox='0 0 " + W + " 92' class='rmetro' role='img' aria-label='Riesgómetro: dónde se ubica QTE entre los resultados'>" +
+      zonas.map(function (z, i) { return "<rect x='" + x(z[0]) + "' y='34' width='" + (x(z[1]) - x(z[0])) + "' height='16' fill='" + z[2] + "' opacity='.85'/><text x='" + ((x(z[0]) + x(z[1])) / 2) + "' y='64' text-anchor='middle' font-size='9' fill='#ddd'>" + esc(ops[i].texto).slice(0, 18) + "</text><text x='" + ((x(z[0]) + x(z[1])) / 2) + "' y='76' text-anchor='middle' font-size='9' fill='#aaa'>QTE " + pct(q[i], 0) + (casa[i] != null ? " · casas " + pct(casa[i], 0) : "") + "</text>"; }).join("");
+    if (ac != null) svg += "<line x1='" + x(ac) + "' x2='" + x(ac) + "' y1='30' y2='54' stroke='#bbb' stroke-width='2' stroke-dasharray='3 2'/><text x='" + x(ac) + "' y='88' text-anchor='middle' font-size='9' fill='#bbb'>▲ casas</text>";
+    svg += "<path d='M" + (x(aq) - 7) + " 14 L" + (x(aq) + 7) + " 14 L" + x(aq) + " 32 Z' fill='#ffb74d'/><line x1='" + x(aq) + "' x2='" + x(aq) + "' y1='30' y2='54' stroke='#ffb74d' stroke-width='3'/><text x='" + x(aq) + "' y='10' text-anchor='middle' font-size='10' font-weight='700' fill='#ffb74d'>QTE</text></svg>";
+    var lado = function (v) { var k = ops.length === 3 ? (v < 0.4 ? 0 : v > 0.6 ? 2 : 1) : (v < 0.5 ? 0 : 1); return ops[k].texto; };
+    var fuerza = function (v) { var d = Math.abs(v - 0.5); return d < 0.07 ? "parejo, sin un lado claro" : d < 0.18 ? "inclinado hacia «" + lado(v) + "»" : "claramente hacia «" + lado(v) + "»"; };
+    var txt = "QTE se ubica <b>" + esc(fuerza(aq)) + "</b>." + (ac != null ? " Las casas, <b>" + esc(fuerza(ac)) + "</b>." + (Math.abs(aq - ac) > 0.1 ? " <span class='aviso'>QTE y las casas no están en el mismo lugar: ahí está la diferencia a estudiar.</span>" : " QTE y las casas están cerca.") : "");
+    return "<aside class='rmcaja'><h4>Riesgómetro · dónde nos ubicamos</h4>" + svg + "<p class='nota'>" + txt + "</p><p class='nota'>La aguja naranja es QTE; la gris punteada, el promedio de las casas sin su margen. Cuanto más al centro, más incierto el resultado.</p></aside>";
   }
   function detalleOpcion(m, o) {
     var cs = (o.casas || []).slice().sort(function (a, b) { return b.cuota - a.cuota; });
