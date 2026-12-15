@@ -230,15 +230,19 @@
     if (d.sentido && (d.origen === "determinada" || d.origen === "subalerta")) {
       var baja = d.sentido === "baja";
       var fm = d.fuente_p === "fuera_de_muestra";
-      out += "<div class='dec " + (baja ? "baja" : "sube") + "'><div class='big'>" + (baja ? "▼ BAJA" : "▲ SUBE") + (d.p_sentido != null ? " <b>" + pct(d.p_sentido, 0) + "</b>" : "") + "</div>" +
-        "<div class='nota'>" + (d.p_sentido == null ? "dirección resuelta por profundización (sin porcentaje propio del estado actual)" : fm ? "acierto del sentido cuando el precio se movió ±" + num(m.U, 1) + " % (fuera de muestra, " + num(d.casos_con_movimiento, 0) + " casos · control " + pct(d.control_si_hay_movimiento, 0) + ")"
-          : "de los movimientos de ±" + num(m.U, 1) + " % fueron " + (baja ? "a la baja" : "al alza") + " en situaciones como la de hoy (" + num(d.n_situacion, 0) + " casos)") + "</div>" +
-        (fm && d.p_situacion != null ? "<div class='nota'>En situaciones como la de hoy: " + pct(d.p_situacion, 0) + " " + (baja ? "a la baja" : "al alza") + " (" + num(d.n_situacion, 0) + " casos)</div>" : "") +
+      var mov = "±" + num(m.U, 1) + " % en " + m.H + " sesiones";
+      out += "<div class='dec " + (baja ? "baja" : "sube") + "'><div class='big'>" + (baja ? "▼ BAJA" : "▲ SUBE") +
+        (d.p_sentido != null ? " · <b>" + pct(d.p_sentido, 0) + "</b> <small>de probabilidad de que el sentido sea " + (baja ? "a la baja" : "al alza") + "</small>" : "") + "</div>" +
+        "<div class='nota'>" + (d.p_sentido == null ? "Dirección resuelta por profundización (sin porcentaje propio del estado actual)."
+          : "<b>No es cuánto " + (baja ? "baja" : "sube") + " el precio.</b> Es la probabilidad de que, si el precio se mueve " + mov + ", lo haga " + (baja ? "hacia abajo" : "hacia arriba") + ". " +
+            (fm ? "Medido fuera de muestra: acertó el sentido " + pct(d.p_sentido, 0) + " de las veces en " + num(d.casos_con_movimiento, 0) + " casos con movimiento (el control, que siempre elige el sentido más frecuente, acertó " + pct(d.control_si_hay_movimiento, 0) + ")."
+              : "Medido en " + num(d.n_situacion, 0) + " situaciones parecidas a la de hoy.")) + "</div>" +
+        (fm && d.p_situacion != null ? "<div class='nota'>Otra medición: en " + num(d.n_situacion, 0) + " situaciones parecidas a la de hoy, " + pct(d.p_situacion, 0) + " de los movimientos de " + mov + " fueron " + (baja ? "a la baja" : "al alza") + ".</div>" : "") +
         (d.subalerta ? "<div class='nota'>Resuelta por profundización: " + d.subalerta.aciertos + " aciertos vs " + d.subalerta.control + " del control en " + d.subalerta.n + " casos</div>" : "") + "</div>";
     } else if (d.sentido) {
       out += "<div class='dec neutro'><div class='big'>Dirección sin ventaja comprobada</div><div class='nota'>la fórmula apunta " + (d.sentido === "baja" ? "a la baja" : "al alza") + " (" + pct(d.p_sentido, 0) + ") pero todavía no superó a su control</div></div>";
     }
-    if (f.p_movimiento != null) out += "<div class='lin'>Probabilidad de movimiento de ±" + num(m.U, 1) + " % en " + m.H + " sesiones: <b>" + pct(f.p_movimiento, 0) + "</b></div>";
+    if (f.p_movimiento != null) out += "<div class='lin'>Probabilidad de que el precio se mueva al menos ±" + num(m.U, 1) + " % en " + m.H + " sesiones (en cualquier sentido): <b>" + pct(f.p_movimiento, 0) + "</b></div>";
     return out;
   }
   function riesgo(f) {
@@ -260,7 +264,7 @@
   }
   function recomendacion(f) {
     if (f.motor_vigente && f.motor_vigente.accion_5 !== "SIN_DATOS") return "<div class='rec'>Recomendación automática (motor vigente, 5 sesiones): " + esc(f.motor_vigente.accion_5) + " — tu decisión es independiente.</div>";
-    if (AP) return "<div class='rec'>Situación frente a la casa: <span class='sit " + f.situacion + "'>" + ({A: "A · coincide", B: "B · dudas", C: "C · discrepa"}[f.situacion] || "sin cuotas") + "</span></div>";
+    if (AP) return "<div class='rec'>Situación frente a la casa: <span class='sit " + f.situacion + "'>" + ({A: "🟢 COINCIDE", B: "🟡 DUDA", C: "🔴 DISCREPA"}[f.situacion] || "sin cuotas") + "</span></div>";
     return "";
   }
   function tarjeta(f) {
@@ -269,14 +273,15 @@
       : "<div class='t'><b>" + esc(f.simbolo) + "</b><span class='precio'>" + num(f.precio, 4) + " " + esc(f.moneda || "") + " · " + esc(f.fecha_datos) + "</span></div><div class='precio'>" + esc(f.nombre) + (f.estudio_a_pedido ? " · <span class='chip sub'>estudio a pedido</span>" : "") + "</div>";
     c.innerHTML = cab + "<div>" + chips(f) + "</div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f)) + decision(f) + riesgo(f) + recomendacion(f) +
       "<details class='desp'><summary>Ver variables</summary>" + tablaVars(f) + "</details>" +
-      "<div class='acciones'><button class='p' data-a='comprar'>" + (AP ? "Participar (virtual)" : "Comprar (virtual)") + "</button><button data-a='observar'>Observar</button><button data-a='ver'>Abrir y conversar</button></div>";
+      "<div class='acciones'><button class='p" + (!AP && (f.decision || {}).sentido === "sube" ? " sug" : "") + "' data-a='comprar'>" + (AP ? "Participar (virtual)" : "Comprar") + "</button>" +
+        (AP ? "" : "<button class='vend" + ((f.decision || {}).sentido === "baja" ? " sug" : "") + "' data-a='vender'>Vender</button>") + "<button data-a='observar'>Observar</button><button data-a='ver'>Abrir y conversar</button></div>";
     c.querySelectorAll(".acciones button").forEach(function (b) { b.addEventListener("click", function () { accion(b.getAttribute("data-a"), f); }); });
     return c;
   }
   function accion(a, f, extra) {
     if (a === "ver") return abrir(f.id);
     if (a === "comprar") return comprar(f);
-    if (a === "vender") return vender(extra, f);
+    if (a === "vender") return extra != null ? vender(extra, f) : venderNuevo(f);
     if (a === "notif") return notificar(f, extra);
     return api("decidir", {id: f.id, accion: a}).then(function () {
       toast({observar: "Agregado a Observados. Activá las notificaciones desde su ficha.", dejar_de_observar: "Quitado de Observados.", profundizar: "Pedido de profundización registrado: el caso pasa al frente de la cola.", avisar: "Aviso activado."}[a] || "Listo.");
@@ -305,6 +310,23 @@
       if (AP) { var r = caja.querySelector("input[name=opc]:checked"); cuerpo.opcion = r ? parseInt(r.value, 10) : 0; }
       if (estado.cliente) cuerpo.cliente = estado.cliente.n;
       api("decidir", cuerpo).then(function (r) { caja.remove(); toast("Operación virtual registrada. La ves en " + PESTANAS.wallet + "."); vigilar(); if ($("#modal").classList.contains("on") && estado.ficha && estado.ficha.id === f.id) abrir(f.id); if (estado.tab === "wallet") ir("wallet"); })
+        .catch(function (e) { toast("Error: " + e.message); });
+    });
+  }
+  function venderNuevo(f) {
+    var viejo = document.getElementById("formCompra"); if (viejo) viejo.remove();
+    var caja = el("div", {class: "modal on", id: "formCompra"});
+    caja.innerHTML = "<div class='caja chica'><h3>Venta virtual · " + esc(f.simbolo) + "</h3><p class='nota'>No tenés este activo en tu wallet: se abre una <b>posición vendida simulada</b> a " + num(f.precio, 4) + " " + esc(f.moneda || "") +
+      " (cierre del " + esc(f.fecha_datos) + "). Gana si el precio baja y pierde si sube. Sin dinero, sin apalancamiento y sin órdenes reales.</p>" +
+      "<label>Monto en USD virtuales <input id='montoCompra' type='number' min='1' max='1000000' value='1000'></label>" +
+      "<div class='acciones'><button class='vend' data-c='ok'>Registrar venta virtual</button><button data-c='no'>Cancelar</button></div></div>";
+    document.body.appendChild(caja);
+    caja.addEventListener("click", function (ev) {
+      var c = ev.target.getAttribute("data-c"); if (!c && ev.target !== caja) return;
+      if (c !== "ok") { caja.remove(); return; }
+      var cuerpo = {id: f.id, accion: "vender", monto: parseFloat(String(document.getElementById("montoCompra").value).replace(",", "."))};
+      if (estado.cliente) cuerpo.cliente = estado.cliente.n;
+      api("decidir", cuerpo).then(function () { caja.remove(); toast("Venta virtual registrada. La ves en " + PESTANAS.wallet + "."); vigilar(); if ($("#modal").classList.contains("on") && estado.ficha && estado.ficha.id === f.id) abrir(f.id); if (estado.tab === "wallet") ir("wallet"); })
         .catch(function (e) { toast("Error: " + e.message); });
     });
   }
@@ -432,10 +454,9 @@
       if (t.emision_original) c.appendChild(el("details", {class: "nota desp"}, "<summary>Emisión original y subalertas</summary>" + esc(t.emision_original.nota) + " Emisión original: " + COMBOS.map(function (k) { return k + " " + t.emision_original.combinaciones[k]; }).join(" · ") + " · sin determinar " + t.emision_original.sin_determinacion + "." +
         (t.metrica ? " Métrica: primer cierre que cruza ±" + t.metrica.U + " % dentro de " + t.metrica.H + " sesiones." : "")));
       if (AP) {
-        c.appendChild(resumenCasa(t));
-        [["C", "QTE discrepa con la casa"], ["B", "QTE tiene dudas"], ["A", "QTE coincide con la casa"]].forEach(function (p) {
+        [["C", "🔴 DISCREPA · QTE considera que la casa puede estar valorando mal el partido"], ["B", "🟡 DUDA · QTE ve incertidumbre o diferencias relevantes"], ["A", "🟢 COINCIDE · QTE coincide con la casa"]].forEach(function (p) {
           var lst = (t.situaciones || {})[p[0]] || [], sec = el("section", {class: "seccion"});
-          sec.innerHTML = "<header><h2><span class='sit " + p[0] + "'>" + p[0] + "</span> " + p[1] + "</h2><span class='nota'>" + lst.length + " partidos del fixture vigente</span></header>";
+          sec.innerHTML = "<header><h2>" + p[1] + "</h2><span class='nota'>" + lst.length + " partidos del fixture vigente</span></header>";
           var g = el("div", {class: "grid"});
           if (!lst.length) g.innerHTML = "<p class='vacio'>Ningún partido del fixture vigente está en esta situación.</p>";
           lst.forEach(function (f) { g.appendChild(tarjeta(f)); });
@@ -465,8 +486,7 @@
       "<p class='nota'>QTE calcula su propia probabilidad sin mirar las cuotas y recién después la compara con la casa. Brier: menor es mejor.</p>" +
       "<div class='resumen'><div class='kpi'><b>" + pct(tot.q / tot.n) + "</b><small>acierto del favorito de QTE</small></div><div class='kpi'><b>" + pct(tot.c / tot.n) + "</b><small>acierto del favorito de la casa</small></div>" +
       ["A", "B", "C"].map(function (k) { var x = tot[k]; return "<div class='kpi'><b>" + num(x[0], 0) + "</b><small>situación " + k + " · QTE acierta " + pct(x[1] / (x[0] || 1)) + " · resultado virtual " + num(x[2], 1) + " u. (" + pct(x[2] / (x[0] || 1)) + ")</small></div>"; }).join("") + "</div>" +
-      "<details><summary class='nota'>Detalle por liga</summary><table><tr><th>Liga</th><th>Partidos</th><th>Favorito QTE</th><th>Favorito casa</th><th>Brier QTE</th><th>Brier casa</th></tr>" + filas + "</table></details>" +
-      "<p class='nota'>Lectura honesta: hoy la casa calibra mejor que QTE en el agregado y apostar virtualmente a las discrepancias no dio ganancia. Se publica igual para que el usuario evalúe; sin promesas de ganancia.</p>";
+      "<details><summary class='nota'>Detalle por liga</summary><table><tr><th>Liga</th><th>Partidos</th><th>Favorito QTE</th><th>Favorito casa</th><th>Brier QTE</th><th>Brier casa</th></tr>" + filas + "</table></details>";
     return s;
   }
   VISTAS.historicos = historicos;
@@ -648,6 +668,7 @@
 
   /* ---------------------------------------------------------------- ficha y conversación */
   function abrir(id) {
+    if (AP && window.AP150 && window.AP150.abrir) return window.AP150.abrir(id);
     api("ficha?id=" + encodeURIComponent(id)).then(function (f) {
       estado.ficha = f; var m = $("#modal"), b = $("#modalCuerpo");
       var fund = "";
@@ -659,8 +680,8 @@
       var subs = (f.subalertas || []).map(function (s) { return "<li>" + esc(s.ts) + " · " + s.variable + " → " + esc(s.texto) + " (nivel " + s.nivel + ", " + esc(s.metodo) + ", " + s.aciertos + " vs " + s.control + " en " + s.n + ")</li>"; }).join("");
       var titulo = AP ? esc(f.local) + " – " + esc(f.visita) + " <span class='nota'>" + esc(f.liga) + " · " + esc(f.fecha) + "</span>" : esc(f.simbolo) + " <span class='nota'>" + esc(f.nombre) + " · " + num(f.precio, 4) + " " + esc(f.moneda || "") + " al " + esc(f.fecha_datos) + "</span>";
       var enW = f.en_wallet || [];
-      var botones = "<button class='p' data-a='comprar'>" + (AP ? "Participar (virtual)" : "Comprar (virtual)") + "</button>" +
-        (enW.length && !AP ? "<button class='vend' data-a='vender'>Vender (virtual)</button>" : "") +
+      var botones = "<button class='p" + (!AP && (f.decision || {}).sentido === "sube" ? " sug" : "") + "' data-a='comprar'>" + (AP ? "Participar (virtual)" : "Comprar (virtual)") + "</button>" +
+        (!AP ? "<button class='vend" + ((f.decision || {}).sentido === "baja" ? " sug" : "") + "' data-a='vender'>" + (enW.length ? "Vender lo que tengo (virtual)" : "Vender (virtual)") + "</button>" : "") +
         (f.observado ? "<button data-a='dejar_de_observar'>Dejar de observar</button>" : "<button data-a='observar'>Observar</button>") +
         "<button data-a='profundizar'>Profundizar</button>";
       var notif = "<label class='switch'><input type='checkbox' id='swNotif'" + (f.notificar ? " checked" : "") + "> <span>🔔 Notificarme cuando " + (AP ? "QTE resuelva este partido" : "pueda subir o bajar") + "</span></label>";
@@ -695,5 +716,7 @@
   $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") $("#modal").classList.remove("on"); });
 
   document.title = NOMBRES[V] + " · QTE V150";
+  window.QTE150 = {V: V, AP: AP, VISTAS: VISTAS, PESTANAS: PESTANAS, MODOS: MODOS, api: api, el: el, esc: esc, pct: pct, num: num, toast: toast, ir: ir,
+    estado: estado, accion: accion, resumenCasa: resumenCasa, vigilar: vigilar, $: $};
   api("../api/demo/sesion").then(iniciar).catch(function () {});
 })();
