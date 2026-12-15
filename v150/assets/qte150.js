@@ -312,7 +312,7 @@
       (r.sigma20_pct != null ? " Oscilación diaria típica: " + num(r.sigma20_pct, 2) + " % (volatilidad " + (r.nivel === "alto" ? "alta" : r.nivel === "bajo" ? "baja" : "media") + " para su historia)." : ""));
     if (f.motor_vigente && f.motor_vigente.accion_5 && f.motor_vigente.accion_5 !== "SIN_DATOS") p.push("<b>Segunda opinión.</b> El motor vigente (m124) da P(sube en 5 sesiones) " + pct(f.motor_vigente.p_subir_5) + " frente a " + pct(f.motor_vigente.azar) + " del azar.");
     if ((f.fuerzas_contrarias || []).length) p.push("<b>Qué podría hacerlo fallar.</b> " + f.fuerzas_contrarias.map(esc).join(" "));
-    if (d.sentido && det) p.push("<b>Cuándo deja de valer.</b> Si el precio cruza primero " + (baja ? "+" : "−") + num(U, 1) + " % (" + num(f.precio * (1 + (baja ? 1 : -1) * U / 100), 4) + "), la predicción falló; si pasan " + H + " sesiones sin cruzar ±" + num(U, 1) + " %, no hubo movimiento y se reevalúa. Los acontecimientos y noticias del activo todavía no están integrados en Trading Predictive.");
+    if (d.sentido && det) p.push("<b>Cuándo deja de valer.</b> Si el precio cruza primero " + (baja ? "+" : "−") + num(U, 1) + " % (" + num(f.precio * (1 + (baja ? 1 : -1) * U / 100), 4) + "), la predicción falló; si pasan " + H + " sesiones sin cruzar ±" + num(U, 1) + " %, no hubo movimiento y se reevalúa. Los acontecimientos y noticias del activo todavía no están integrados en este producto.");
     return "<details class='contexto'><summary>📋 Contexto · por qué creemos que va a pasar <span class='nota'>(tocá para desplegar)</span></summary>" + p.map(function (x) { return "<p>" + x + "</p>"; }).join("") + "</details>";
   }
   function riesgo(f) {
