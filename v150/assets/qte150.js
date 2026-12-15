@@ -65,7 +65,15 @@
     toast({inicial: "Modo inicial: te guío paso a paso y tenés cursos.", intermedio: "Modo intermedio.", profesional: "Modo profesional: clientes con wallets virtuales."}[estado.modo]);
     ir(MODOS[estado.modo].indexOf(estado.tab) >= 0 ? estado.tab : MODOS[estado.modo][0]);
   });
+  function barraModos() {
+    var b = $("#modos"); if (!b) return;
+    var T = {inicial: ["🎓 Inicial", "Te guía paso a paso + biblioteca de cursos"], intermedio: ["📈 Intermedio", "Detecciones, wallet, alertas y recomendación"],
+      profesional: ["💼 Profesional", "Agente: wallets de varios clientes + contratos en escrow con WorkLoom"]};
+    b.innerHTML = Object.keys(T).map(function (k) { return "<button data-m='" + k + "' class='" + (estado.modo === k ? "on" : "") + "'><b>" + T[k][0] + "</b><small>" + T[k][1] + "</small></button>"; }).join("");
+    b.querySelectorAll("button").forEach(function (x) { x.addEventListener("click", function () { $("#modo").value = x.getAttribute("data-m"); $("#modo").dispatchEvent(new Event("change")); }); });
+  }
   function armarTabs() {
+    barraModos();
     var n = $("#tabs"); n.innerHTML = "";
     MODOS[estado.modo].filter(function (t) { return !(AP && t === "recomendacion"); }).forEach(function (t) {
       var b = el("button", {"data-tab": t}, esc(PESTANAS[t]) + (t === "alertas" ? " <b class='nalert'></b>" : ""));
@@ -154,6 +162,16 @@
   }
 
   /* ---------------------------------------------------------------- gráficos: velas japonesas o línea */
+  function explicarVela(fecha, o, h, l, c, prev) {
+    /* texto al pasar el mouse sobre una vela (modos inicial e intermedio) */
+    var sube = c >= o, cuerpo = Math.abs(c - o), rango = (h - l) || 1, var1 = prev ? (c / prev - 1) * 100 : null;
+    var forma = cuerpo / rango < 0.15 ? "Cuerpo muy chico (indecisión): abrió y cerró casi al mismo precio; compradores y vendedores quedaron parejos."
+      : (sube ? (h - c) / rango > 0.5 ? "Mecha superior larga: llegó a subir mucho pero lo devolvieron antes del cierre (presión vendedora arriba)." : "Cuerpo verde amplio: los compradores dominaron la sesión."
+        : (c - l) / rango > 0.5 ? "Mecha inferior larga: llegó a caer mucho pero se recuperó antes del cierre (presión compradora abajo)." : "Cuerpo rojo amplio: los vendedores dominaron la sesión.");
+    return (fecha ? fecha + " · " : "") + (sube ? "Vela VERDE: el precio subió en la sesión" : "Vela ROJA: el precio bajó en la sesión") + "\n" +
+      "Apertura " + num(o, 4) + " · Máximo " + num(h, 4) + " · Mínimo " + num(l, 4) + " · Cierre " + num(c, 4) + (var1 != null ? " (" + (var1 >= 0 ? "+" : "") + num(var1, 2) + " % contra el cierre anterior)" : "") + "\n" +
+      "Cómo se lee: el cuerpo (rectángulo) va de la apertura al cierre; las líneas finas (mechas) marcan el máximo y el mínimo de la sesión.\n" + forma;
+  }
   function grafico(g, f, alto) {
     var c = (g && g.cierres) || []; if (c.length < 2) return "";
     var velas = (g.velas || []).length === c.length ? g.velas : null;
@@ -174,9 +192,12 @@
       velas.forEach(function (v, i) {
         if (!v || v[0] == null) { return; }
         var o = v[0], h = v[1], l = v[2], cl = v[3] == null ? c[i] : v[3], col = cl >= o ? "var(--ok)" : "var(--mal)", x = X(i);
+        if (estado.modo !== "profesional") s += "<g class='vela'><title>" + esc(explicarVela(g.fechas && g.fechas[i], o, h, l, cl, i > 0 ? c[i - 1] : null)) + "</title>" +
+          "<rect x='" + (x - Math.max(w, 4) / 2).toFixed(1) + "' y='" + pad + "' width='" + Math.max(w, 4).toFixed(1) + "' height='" + (H - 2 * pad) + "' fill='transparent'/>";
         s += "<line x1='" + x.toFixed(1) + "' x2='" + x.toFixed(1) + "' y1='" + Y(h).toFixed(1) + "' y2='" + Y(l).toFixed(1) + "' stroke='" + col + "' stroke-width='1'/>";
         var y1 = Y(Math.max(o, cl)), y2 = Y(Math.min(o, cl));
         s += "<rect x='" + (x - w / 2).toFixed(1) + "' y='" + y1.toFixed(1) + "' width='" + w.toFixed(1) + "' height='" + Math.max(0.8, y2 - y1).toFixed(1) + "' fill='" + col + "'/>";
+        if (estado.modo !== "profesional") s += "</g>";
       });
     } else {
       s += "<path d='" + c.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p).toFixed(1); }).join(" ") + "' fill='none' stroke='var(--acento)' stroke-width='1.8'/>";
@@ -625,8 +646,37 @@
         e.preventDefault(); api("clientes", {nombre: $("#cnom").value, nota: $("#cnota").value}).then(function () { toast("Cliente agregado."); ir("clientes"); }).catch(function (er) { toast("Error: " + er.message); });
       });
       c.querySelectorAll("button.wal").forEach(function (b) { b.addEventListener("click", function () { estado.cliente = k.clientes.filter(function (x) { return x.n === +b.getAttribute("data-n"); })[0]; ir("wallet"); }); });
+      if (k.clientes.length) c.appendChild(contratosEscrow(k.clientes));
     });
   };
+  var EST_C = {pendiente_envio_workloom: "⏳ Pendiente de envío a WorkLoom", enviado_workloom: "📨 En WorkLoom: esperando la firma del cliente", firmado_fondos_en_escrow: "🔒 Firmado · fondos en escrow",
+    liberado: "✅ Liberado", cancelado: "✖ Cancelado", cancelado_fondos_devueltos: "↩ Cancelado · fondos devueltos"};
+  function contratosEscrow(clis) {
+    var sec = el("section", {class: "seccion"}, "<header><h2>Contratos tokenizados con dinero en escrow · WorkLoom</h2></header><p class='nota'>Cargando…</p>");
+    api("contratos").then(function (k) {
+      sec.innerHTML = "<header><h2>Contratos tokenizados con dinero en escrow · WorkLoom</h2><span class='" + (k.workloom.conectado ? "ok" : "nota") + "'>" + (k.workloom.conectado ? "WorkLoom conectado" : "WorkLoom sin conectar") + "</span></header>" +
+        "<p class='nota'>" + esc(k.workloom.nota) + " " + esc(k.aviso) + "</p>" +
+        "<form id='fesc' class='formrec'><label>Cliente <select id='ecli'>" + clis.map(function (x) { return "<option value='" + x.n + "'>" + esc(x.nombre) + "</option>"; }).join("") + "</select></label>" +
+        "<label>Monto en escrow (USD virtuales) <input id='emonto' type='number' min='1' max='1000000' value='10000'></label><label>Comisión del agente (%) <input id='ecom' type='number' min='0' max='50' step='0.5' value='10'></label>" +
+        "<label>Plazo (días) <input id='edias' type='number' min='1' max='365' value='30'></label><label>Objetivo <input id='eobj' maxlength='200' placeholder='Ej.: crecer con riesgo bajo'></label><button class='p'>Crear contrato tokenizado</button></form>" +
+        (k.contratos.length ? "<table><tr><th>Token</th><th>Cliente</th><th>Escrow</th><th>Comisión</th><th>Plazo</th><th>Estado</th><th></th></tr>" + k.contratos.map(function (x) {
+          var cli = clis.filter(function (c) { return c.n === x.cliente; })[0];
+          var acc = x.estado === "pendiente_envio_workloom" ? "<button data-n='" + x.n + "' data-c='firma_cliente_demo'>Firma del cliente (demo)</button><button data-n='" + x.n + "' data-c='cancelar'>Cancelar</button>"
+            : x.estado === "firmado_fondos_en_escrow" ? "<button data-n='" + x.n + "' data-c='liberar' class='p'>Liberar escrow</button><button data-n='" + x.n + "' data-c='cancelar'>Cancelar y devolver</button>"
+            : x.estado === "enviado_workloom" ? "<button data-n='" + x.n + "' data-c='cancelar'>Cancelar</button>" : "";
+          return "<tr><td><b>" + esc(x.token) + "</b><br><span class='nota' title='" + esc(x.documento_sha256) + "'>sha256 " + esc(x.documento_sha256.slice(0, 12)) + "…</span></td><td>" + esc(cli ? cli.nombre : x.cliente) + "</td><td>" + num(x.monto, 2) + "</td><td>" + num(x.comision_pct, 1) + " %</td><td>" + x.dias + " días</td><td>" + esc(EST_C[x.estado] || x.estado) + "</td><td>" + acc + "</td></tr>";
+        }).join("") + "</table>" : "<p class='vacio'>Todavía no hay contratos.</p>");
+      $("#fesc").addEventListener("submit", function (e) {
+        e.preventDefault();
+        api("contratos", {cliente: +$("#ecli").value, monto: parseFloat($("#emonto").value), comision_pct: parseFloat($("#ecom").value), dias: parseInt($("#edias").value, 10), objetivo: $("#eobj").value})
+          .then(function (r) { toast("Contrato " + r.token + " creado y sellado."); ir("clientes"); }).catch(function (er) { toast("Error: " + er.message); });
+      });
+      sec.querySelectorAll("button[data-c]").forEach(function (b) { b.addEventListener("click", function () {
+        api("contratos/accion", {n: +b.getAttribute("data-n"), accion: b.getAttribute("data-c")}).then(function (r) { toast("Estado: " + (EST_C[r.estado] || r.estado)); ir("clientes"); }).catch(function (er) { toast("Error: " + er.message); });
+      }); });
+    }).catch(function (e) { sec.innerHTML = "<p class='mal'>Error: " + esc(e.message) + "</p>"; });
+    return sec;
+  }
 
   /* ---------------------------------------------------------------- buscador y estudio a pedido */
   $("#fbuscar").addEventListener("submit", function (e) {

@@ -109,3 +109,7 @@ details.plat{display:inline-block;position:relative}details.plat>div{position:ab
 .sim input{width:120px}
 #modalCuerpo table.comp,#contenido table.comp{display:block;overflow-x:auto}
 .vivo{color:#2ecc71;font-size:.75em;font-weight:700}
+
+.modos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}.modos button{flex:1 1 180px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:10px;border:1px solid #2a3a55;background:rgba(255,255,255,.03);color:inherit;cursor:pointer}
+.modos button small{opacity:.7;font-size:.75em}.modos button.on{border-color:var(--acento);background:rgba(79,195,247,.12)}
+svg.g g.vela:hover line,svg.g g.vela:hover rect{opacity:.75}
