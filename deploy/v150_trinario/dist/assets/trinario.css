@@ -1,0 +1,46 @@
+:root{--bg:#f6f7f9;--pan:#fff;--tx:#17202a;--mu:#5d6b7a;--ln:#dfe4ea;--ac:#00766b;--ac2:#e6f3f1;--ok:#1f7a3f;--ko:#b3261e;--wa:#a05a00;--bl:#2c5aa0}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:#0f2a33;color:#fff}
+.marca b{font-size:18px;margin-right:10px}.marca span{opacity:.8}
+.estado{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--ac2);color:var(--ac);border:1px solid #bfe0da}
+.chip.exp{background:#fff4e0;color:#8a4b00;border-color:#f1d29c}
+.chip.ok{background:#e7f4ec;color:var(--ok);border-color:#bde0c8}.chip.ko{background:#fbeaea;color:var(--ko);border-color:#f0c4c1}
+.chip.mu{background:#eef1f4;color:var(--mu);border-color:var(--ln)}
+.lnk{color:#bfe9e2}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn.sec{background:transparent;border:1px solid #9fb6bd;color:#fff}
+.btn.mini{padding:4px 9px;font-size:12px;background:#fff;color:var(--ac);border:1px solid var(--ac)}
+.btn.mini.on{background:var(--ac);color:#fff}
+.panel{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px;margin:12px 0}
+.login{max-width:380px;margin:40px auto}.login label{display:block;margin:10px 0;font-weight:600}
+.login input{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid var(--ln);border-radius:8px;font:inherit}
+.err{color:var(--ko);min-height:1.2em}
+main{max-width:1180px;margin:0 auto;padding:8px 16px 40px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--ln);margin:8px 0 4px;-webkit-overflow-scrolling:touch}
+.tabs button{background:none;border:0;padding:10px 12px;font:inherit;color:var(--mu);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ac);border-bottom-color:var(--ac);font-weight:700}
+h2{font-size:20px;margin:16px 0 4px}h3{font-size:16px;margin:12px 0 6px}
+.sub{color:var(--mu);margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.kpi{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.kpi .v{font-size:24px;font-weight:700}.kpi .l{color:var(--mu);font-size:13px}
+.combos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.combo{background:var(--pan);border:1px solid var(--ln);border-radius:10px;padding:10px;cursor:pointer;text-align:left;font:inherit}
+.combo[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac2)}
+.combo b{display:block;font-size:15px}.combo small{color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.card{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.card h4{margin:0 0 2px;font-size:15px}.card .meta{color:var(--mu);font-size:12.5px}
+.fila{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px}
+.tb th,.tb td{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
+.tb th{color:var(--mu);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.nota{background:#fffaf0;border:1px solid #f1d29c;border-radius:10px;padding:10px 12px;color:#5a3d00;font-size:13.5px}
+.bar{height:10px;background:#e9edf1;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+svg{max-width:100%;height:auto;display:block}
+.pie{color:var(--mu);font-size:12.5px;margin-top:24px;border-top:1px solid var(--ln);padding-top:10px}
+.vacio{color:var(--mu);font-style:italic}
+@media (max-width:600px){.top{padding:10px 12px}.marca b{font-size:16px}main{padding:6px 10px 30px}.grid{grid-template-columns:1fr}.kpi .v{font-size:20px}}

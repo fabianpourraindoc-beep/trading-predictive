@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Trading Predictive · Tablero trinario QTE (V150 experimental)</title>
+<link rel="stylesheet" href="assets/trinario.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="marca"><b>Trading Predictive</b><span>QTE · Tablero trinario</span></div>
+  <div class="estado"><span class="chip exp">V150 experimental · instancia aislada</span><a class="lnk" href="https://trading.braintechart.com/" rel="noopener">Sistema vigente ↗</a><button id="salir" class="btn sec" hidden>Salir</button></div>
+</header>
+
+<section id="login" class="panel login" hidden>
+  <h1>Ingresar</h1>
+  <p class="sub">Vista privada de evaluación. Usá tu usuario de la demo.</p>
+  <form id="flogin" autocomplete="on">
+    <label>Usuario<input id="lu" name="usuario" autocomplete="username" required></label>
+    <label>Contraseña<input id="lp" name="contrasena" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Ingresar</button>
+    <p id="lerr" class="err" role="alert"></p>
+  </form>
+</section>
+
+<main id="app" hidden>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="vig" aria-selected="true">Predicciones vigentes</button>
+    <button role="tab" data-tab="his">Aciertos históricos</button>
+    <button role="tab" data-tab="obs">Observados</button>
+    <button role="tab" data-tab="sub">Subalertas</button>
+    <button role="tab" data-tab="rue">Capas y ruedas</button>
+    <button role="tab" data-tab="rie">Riesgómetro</button>
+  </nav>
+
+  <section id="vig" class="tab"></section>
+  <section id="his" class="tab" hidden></section>
+  <section id="obs" class="tab" hidden></section>
+  <section id="sub" class="tab" hidden></section>
+  <section id="rue" class="tab" hidden></section>
+  <section id="rie" class="tab" hidden></section>
+  <footer class="pie">Sin órdenes, sin dinero, sin piloto. Las estimaciones no garantizan resultados. Lo histórico es retrospectivo (2013–2024, recepción simulada) y no es una tasa prospectiva.</footer>
+</main>
+<script src="assets/trinario.js?v=1"></script>
+</body>
+</html>
