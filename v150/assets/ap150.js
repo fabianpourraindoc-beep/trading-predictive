@@ -149,7 +149,7 @@
       "<h2>" + esc(f.local) + " – " + esc(f.visita) + " <span class='nota'>" + esc(f.liga) + " · " + esc(f.fecha) + " " + esc(f.hora || "") + "</span></h2>" +
       "<div class='nota'>Cuotas pre-partido actualizadas " + esc(fechaAct(f.cuotas_actualizadas_utc)) + " · situación general frente a la casa: <b>" + (SITF[f.situacion] || "sin cuotas") + "</b></div>" +
       "<div class='acciones'>" + (f.observado ? "<button data-g='dejar_de_observar'>Dejar de observar</button>" : "<button data-g='observar'>Observar</button>") +
-      "<button data-g='profundizar'>Profundizar</button><button data-g='comparar'>Comparar cuotas</button><button data-g='chat'>Conversar con QTE</button>" +
+      "<button data-g='profundizar'>Profundizar</button><button data-g='comparar'>Comparar cuotas</button><button data-g='chat'>Conversar con QTE</button><button data-g='pdf' class='pdf-b'>📄 Ficha PDF</button>" +
       "<details class='plat'><summary class='chip'>Ver plataforma ▾</summary><div>" + (CASAS.casas || []).map(function (c) { return linkCasa(c.nombre); }).join("<br>") + "</div></details></div>" +
       "<nav class='tabs gr'>" + grupos.map(function (g) { return "<button data-gr='" + esc(g) + "' class='" + (g === g0 ? "on" : "") + "'>" + esc(g) + "</button>"; }).join("") + "</nav>" +
       "<div class='mks'>" + ms.filter(function (m) { return m.grupo === g0; }).map(function (m) { return "<button data-mk='" + esc(m.clave) + "' class='chip" + (m === MK ? " on" : "") + "'>" + esc(m.nombre) + "</button>"; }).join(" ") + "</div>" +
@@ -170,6 +170,7 @@
     b.querySelectorAll("[data-g]").forEach(function (x) { x.addEventListener("click", function () {
       var a = x.getAttribute("data-g");
       if (a === "comparar") { var t = $("#tablaComp"); if (t) t.scrollIntoView({behavior: "smooth"}); return; }
+      if (a === "pdf") { if (window.QTE150_PDF) window.QTE150_PDF.alternar(f); return; }
       if (a === "chat") { $("#ichat").focus(); $("#apchat").scrollIntoView({behavior: "smooth"}); return; }
       api("decidir", {id: f.id, accion: a}).then(function () { toast({observar: "Agregado a Observados.", dejar_de_observar: "Quitado de Observados.", profundizar: "Pedido de profundización registrado."}[a]); abrir(f.id, MK && MK.clave); });
     }); });
@@ -260,5 +261,5 @@
     });
   }
 
-  window.AP150 = {abrir: abrir};
+  window.AP150 = {abrir: abrir, riesgometro: riesgometro, NOMBRE_MK: NOMBRE_MK, sitBadge: sitBadge, riesgoBadge: riesgoBadge};
 })();

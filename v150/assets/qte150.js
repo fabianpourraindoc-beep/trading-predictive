@@ -79,6 +79,12 @@
       var b = el("button", {"data-tab": t}, esc(PESTANAS[t]) + (t === "alertas" ? " <b class='nalert'></b>" : ""));
       b.addEventListener("click", function () { ir(t); }); n.appendChild(b);
     });
+    if (V === "lithium") {
+      /* el mapa mundial interactivo vive en el sistema LITHIUM original (mismo sitio); se abre tal cual, sin copiarlo */
+      var url = location.hostname === "lithium.braintechart.com" ? "/index.html#mapa" : "https://lithium.braintechart.com/index.html#mapa";
+      var mb = el("a", {href: url, class: "tabmapa", target: "_blank", rel: "noopener"}, "🗺 Mapa interactivo");
+      n.appendChild(mb);
+    }
     pintarCampana();
   }
   var VISTAS = {};
@@ -344,12 +350,13 @@
     c.innerHTML = cab + "<div>" + chips(f) + "</div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f)) + (AP ? "" : planCorto(f) + "<div class='acciones accesos'><button data-a='contexto'>📋 Contexto: por qué</button><button class='piloto-b' data-a='piloto'>🧭 Modo Piloto</button></div>") + decision(f) + riesgo(f) + recomendacion(f) +
       "<details class='desp'><summary>Ver variables</summary>" + tablaVars(f) + "</details>" +
       "<div class='acciones'><button class='p" + (!AP && (f.decision || {}).sentido === "sube" ? " sug" : "") + "' data-a='comprar'>" + (AP ? "Participar (virtual)" : "Comprar") + "</button>" +
-        (AP ? "" : "<button class='vend" + ((f.decision || {}).sentido === "baja" ? " sug" : "") + "' data-a='vender'>Vender</button>") + "<button data-a='observar'>Observar</button><button data-a='ver'>Abrir y conversar</button></div>";
+        (AP ? "" : "<button class='vend" + ((f.decision || {}).sentido === "baja" ? " sug" : "") + "' data-a='vender'>Vender</button>") + "<button data-a='observar'>Observar</button><button data-a='ver'>Abrir y conversar</button><button data-a='pdf' class='pdf-b'>📄 Ficha PDF</button></div>";
     c.querySelectorAll(".acciones button").forEach(function (b) { b.addEventListener("click", function () { accion(b.getAttribute("data-a"), f); }); });
     return c;
   }
   function accion(a, f, extra) {
     if (a === "ver") return abrir(f.id);
+    if (a === "pdf") { if (window.QTE150_PDF) window.QTE150_PDF.alternar(f); return; }
     if (a === "contexto" || a === "piloto") { estado.abrirEn = a; return abrir(f.id); }
     if (a === "comprar") return comprar(f);
     if (a === "vender") return extra != null ? vender(extra, f) : venderNuevo(f);
@@ -783,7 +790,7 @@
       var botones = "<button class='p" + (!AP && (f.decision || {}).sentido === "sube" ? " sug" : "") + "' data-a='comprar'>" + (AP ? "Participar (virtual)" : "Comprar (virtual)") + "</button>" +
         (!AP ? "<button class='vend" + ((f.decision || {}).sentido === "baja" ? " sug" : "") + "' data-a='vender'>" + (enW.length ? "Vender lo que tengo (virtual)" : "Vender (virtual)") + "</button>" : "") +
         (f.observado ? "<button data-a='dejar_de_observar'>Dejar de observar</button>" : "<button data-a='observar'>Observar</button>") +
-        "<button data-a='profundizar'>Profundizar</button>" + (AP ? "" : "<button class='piloto-b' data-a='irpiloto'>🧭 Modo Piloto</button>");
+        "<button data-a='profundizar'>Profundizar</button><button data-a='pdf' class='pdf-b'>📄 Ficha PDF</button>" + (AP ? "" : "<button class='piloto-b' data-a='irpiloto'>🧭 Modo Piloto</button>");
       var notif = "<label class='switch'><input type='checkbox' id='swNotif'" + (f.notificar ? " checked" : "") + "> <span>🔔 Notificarme cuando " + (AP ? "QTE resuelva este partido" : "pueda subir o bajar") + "</span></label>";
       b.innerHTML = "<button class='cerrar' id='cerrar'>Cerrar</button><h2>" + titulo + "</h2><div>" + chips(f) + "</div>" +
         "<div class='ctxpil'>" + contexto(f) + (AP ? "" : "<details class='contexto piloto' id='piloto'><summary>🧭 Modo Piloto · plan de acción conmigo <span class='nota'>(tocá para desplegar)</span></summary><div id='pilcuerpo'><p class='nota'>Cargando…</p></div></details>") + "</div>" +
@@ -875,5 +882,7 @@
   document.title = NOMBRES[V] + " · QTE V150";
   window.QTE150 = {V: V, AP: AP, VISTAS: VISTAS, PESTANAS: PESTANAS, MODOS: MODOS, api: api, el: el, esc: esc, pct: pct, num: num, toast: toast, ir: ir,
     estado: estado, accion: accion, resumenCasa: resumenCasa, vigilar: vigilar, $: $};
+  Object.assign(window.QTE150, {chips: chips, decision: decision, contexto: contexto, riesgo: riesgo, tablaVars: tablaVars, recomendacion: recomendacion,
+    grafico: grafico, planCorto: planCorto, niveles: niveles, pS: pS, barrasApuesta: barrasApuesta});
   api("../api/demo/sesion").then(iniciar).catch(function () {});
 })();
