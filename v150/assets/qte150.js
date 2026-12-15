@@ -770,7 +770,8 @@
         "<button data-a='profundizar'>Profundizar</button>";
       var notif = "<label class='switch'><input type='checkbox' id='swNotif'" + (f.notificar ? " checked" : "") + "> <span>🔔 Notificarme cuando " + (AP ? "QTE resuelva este partido" : "pueda subir o bajar") + "</span></label>";
       b.innerHTML = "<button class='cerrar' id='cerrar'>Cerrar</button><h2>" + titulo + "</h2><div>" + chips(f) + "</div>" +
-        contexto(f) + "<div class='dos'><div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f, 190)) + decision(f) + riesgo(f) + recomendacion(f) +
+        "<div class='ctxpil'>" + contexto(f) + (AP ? "" : "<details class='contexto piloto' id='piloto'><summary>🧭 Modo Piloto · plan de acción conmigo <span class='nota'>(tocá para desplegar)</span></summary><div id='pilcuerpo'><p class='nota'>Cargando…</p></div></details>") + "</div>" +
+        "<div class='dos'><div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f, 190)) + decision(f) + riesgo(f) + recomendacion(f) +
         "<div class='acciones'>" + botones + "</div>" + notif +
         "<details class='desp' open><summary>Variables D · M · T</summary>" + tablaVars(f) + "</details>" +
         "<details class='desp'><summary>Fundamentos y acontecimientos</summary>" + (fund || "") + (ev ? "<ul class='ev'>" + ev + "</ul>" : "<p class='nota'>Sin acontecimientos fechados en la ventana.</p>") + "</details>" +
@@ -787,9 +788,59 @@
       $("#fchat").addEventListener("submit", function (e) { e.preventDefault(); var q = $("#ichat").value.trim(); if (q) { preguntar(q); $("#ichat").value = ""; } });
       b.querySelectorAll(".acciones button").forEach(function (x) { x.addEventListener("click", function () { accion(x.getAttribute("data-a"), f, x.getAttribute("data-a") === "vender" ? enW[0] : undefined); }); });
       $("#swNotif").addEventListener("change", function (e) { notificar(f, e.target.checked); });
+      if (!AP) $("#piloto").addEventListener("toggle", function (e) { if (e.target.open) pilotoCargar(f); });
       $("#cerrar").addEventListener("click", function () { m.classList.remove("on"); });
       m.classList.add("on"); chat.scrollTop = chat.scrollHeight;
     }).catch(function (e) { toast("Error: " + e.message); });
+  }
+  var EST_P = {esperando_compra: "⏳ Esperando tu precio de compra", comprado: "📈 Comprado · esperando tu precio de venta", cerrado: "✅ Cerrado", cancelado: "✖ Cancelado", reemplazado: "↺ Reemplazado"};
+  function pilotoCargar(f) {
+    var c = $("#pilcuerpo");
+    api("piloto?id=" + encodeURIComponent(f.id)).then(function (k) {
+      var L = k.lectura, sg = L.sugerido, act = k.planes.filter(function (x) { return x.estado === "esperando_compra" || x.estado === "comprado"; })[0];
+      var paso = function (n, t, h) { return "<li class='" + (h ? "hecho" : "") + "'><b>Paso " + n + ".</b> " + t + "</li>"; };
+      var h = "<p><b>Lectura del piloto.</b> " + esc(L.texto) + "</p>";
+      if (L.p_baja_umbral != null) h += "<div class='kpis'><div><span>Prob. de baja ≥" + num(L.U, 1) + " % en " + L.H + " sesiones</span><b class='mal'>≈ " + pct(L.p_baja_umbral, 0) + "</b></div>" +
+        "<div><span>Prob. de fuga (suba ≥" + num(L.U, 1) + " % sin bajar)</span><b class='ok'>≈ " + pct(L.p_fuga_suba, 0) + "</b></div>" +
+        "<div><span>Prob. de que quede en la banda ±" + num(L.U, 1) + " %</span><b>≈ " + pct(1 - (L.p_movimiento || 0), 0) + "</b></div></div>";
+      h += "<p class='nota'>" + esc(L.nota) + "</p>";
+      if ((L.evaluacion || []).length) h += "<h4>1 · Evaluación de la situación</h4><dl class='evalp'>" + L.evaluacion.map(function (x) { return "<dt>" + esc(x.pregunta) + "</dt><dd>" + esc(x.respuesta) + "</dd>"; }).join("") + "</dl>";
+      if (act) {
+        var gs = act.gestion;
+        h += "<h4>2 · Tu plan</h4><table class='comp'><tr><td>Precio actual</td><td><b>" + num(L.precio, 4) + "</b></td></tr><tr><td>Entrada deseada</td><td>" + num(act.precio_compra, 4) + "</td></tr><tr><td>Objetivo de venta</td><td>" + (act.precio_venta ? num(act.precio_venta, 4) : "—") +
+          "</td></tr><tr><td>Capital asignado</td><td>" + num(act.monto, 0) + " USD virtuales</td></tr><tr><td>Horizonte</td><td>" + (act.horizonte || 30) + " días</td></tr><tr><td>Riesgo máximo aceptado</td><td>" + (act.stop ? num(act.stop, 4) : "—") +
+          "</td></tr><tr><td>Riesgo de fuga (QTE)</td><td>" + (L.p_fuga_suba != null ? "≈ " + pct(L.p_fuga_suba, 0) : "sin medida") + "</td></tr><tr><td>Estado</td><td><b>" + esc(EST_P[act.estado]) + "</b></td></tr></table>" +
+          (gs ? "<h4>4 · Gestión de la posición</h4><p>Compraste a " + num(gs.precio_entrada, 4) + ". Resultado: <b class='" + (gs.resultado_pct >= 0 ? "ok" : "mal") + "'>" + num(gs.resultado_pct, 2) + " % (" + num(gs.resultado_usd, 2) + " USD)</b>. " + esc(gs.sugerencia) + "</p>" : "") +
+          "<h4>3 · Vigilancia</h4><p class='nota'>Te aviso cuando: se acerque o llegue a tu entrada, se profundice la caída, aparezca una recuperación anticipada (riesgo de perder la oportunidad), cambie la lectura del motor, se acerque o llegue a tu objetivo de venta, o toque tu pérdida máxima.</p><ol class='pasos'>" +
+          paso(1, "Observar " + esc(f.simbolo) + " (activo).", true) +
+          paso(2, "Comprar " + num(act.monto, 0) + " USD virtuales cuando llegue a <b>" + num(act.precio_compra, 4) + "</b> (hoy " + num(L.precio, 4) + "). Te aviso; vos confirmás.", act.estado !== "esperando_compra") +
+          paso(3, act.precio_venta ? "Vender cuando llegue a <b>" + num(act.precio_venta, 4) + "</b>" + (act.stop ? " o si cae a tu pérdida máxima <b>" + num(act.stop, 4) + "</b>" : "") + ". Te aviso; vos confirmás." : "Sin precio de venta: te aviso si el motor pasa a BAJA.", act.estado === "cerrado") +
+          "</ol><p>Estado: <b>" + esc(EST_P[act.estado]) + "</b></p><div class='acciones'>" +
+          (act.estado === "esperando_compra" ? "<button class='p' data-pa='compre'>Ya quiero comprar (virtual, a " + num(L.precio, 4) + ")</button>" : "<button class='vend' data-pa='vendi'>Vender ahora (virtual, a " + num(L.precio, 4) + ")</button>") +
+          "<button data-pa='cancelar'>Cancelar plan</button></div>";
+      } else {
+        h += "<h4>2 · Armemos el plan juntos</h4><ol class='pasos'>" +
+          paso(1, "Pongo " + esc(f.simbolo) + " en observación.") +
+          paso(2, "Vos elegís a cuánto querés comprar (te sugiero <b>" + num(sg.precio_compra, 4) + "</b>) y con cuánto. Cuando llegue, te aviso.") +
+          paso(3, "Después de comprar, te aviso cuándo vender: en tu precio objetivo (sugerido <b>" + num(sg.precio_venta, 4) + "</b>) o en tu pérdida máxima (sugerido <b>" + num(sg.stop, 4) + "</b>).") +
+          "</ol><form id='fpil' class='formrec'><label>Comprar a <input id='ppc' type='number' step='any' value='" + sg.precio_compra + "'></label>" +
+          "<label>Monto (USD virtuales) <input id='pmo' type='number' min='1' value='1000'></label><label>Vender a <input id='ppv' type='number' step='any' value='" + sg.precio_venta + "'></label>" +
+          "<label>Pérdida máxima <input id='pst' type='number' step='any' value='" + sg.stop + "'></label><label>Horizonte (días) <input id='phz' type='number' min='1' max='365' value='30'></label><button class='p'>Activar Piloto</button></form>" +
+          "<p class='nota'>Los avisos llegan a Alertas y, si activaste las notificaciones, también con la página cerrada. El piloto no compra ni vende solo: cada paso lo confirmás vos.</p>";
+      }
+      var hist = k.planes.filter(function (x) { return x !== act; });
+      if (hist.length) h += "<details><summary>Planes anteriores (" + hist.length + ")</summary><ul class='ev'>" + hist.map(function (x) { return "<li>" + esc(x.ts) + " · compra " + num(x.precio_compra, 4) + " · " + esc(EST_P[x.estado] || x.estado) + "</li>"; }).join("") + "</ul></details>";
+      c.innerHTML = h;
+      var fp = $("#fpil");
+      if (fp) fp.addEventListener("submit", function (e) {
+        e.preventDefault(); var pv = parseFloat($("#ppv").value), st = parseFloat($("#pst").value);
+        api("piloto", {id: f.id, precio_compra: parseFloat($("#ppc").value), monto: parseFloat($("#pmo").value), precio_venta: isNaN(pv) ? null : pv, stop: isNaN(st) ? null : st, horizonte: parseInt($("#phz").value, 10) || 30})
+          .then(function (r) { toast(r.nota); pilotoCargar(f); }).catch(function (er) { toast("Error: " + er.message); });
+      });
+      c.querySelectorAll("button[data-pa]").forEach(function (b) { b.addEventListener("click", function () {
+        api("piloto/accion", {n: act.n, accion: b.getAttribute("data-pa")}).then(function (r) { toast(EST_P[r.estado] + (r.resultado_usd != null ? " · resultado " + num(r.resultado_usd, 2) + " USD" : "")); pilotoCargar(f); }).catch(function (er) { toast("Error: " + er.message); });
+      }); });
+    }).catch(function (e) { c.innerHTML = "<p class='mal'>Error: " + esc(e.message) + "</p>"; });
   }
   function burbuja(t, quien) { var c = $("#chat"); c.appendChild(el("div", {class: "msg " + quien}, esc(t))); c.scrollTop = c.scrollHeight; }
   function preguntar(q) {
