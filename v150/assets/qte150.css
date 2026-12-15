@@ -146,3 +146,26 @@ button.pdf-b{border-color:#4fc3f7}
   #pdfImp table{width:100%;border-collapse:collapse}#pdfImp td,#pdfImp th{border-bottom:1px solid #2a3a4f;padding:2px 4px;text-align:left}
   @page{margin:12mm}
 }
+/* AVISADO */
+.av-cab{background:#ffb74d;color:#1a1200;font-weight:800;border:0;border-radius:999px;padding:6px 12px;margin:0 6px;cursor:pointer;letter-spacing:.3px}
+.av-cab b{background:#c62828;color:#fff;border-radius:999px;padding:0 6px;margin-left:4px;font-size:.8em}
+.av-caja{max-width:980px;width:96vw;max-height:92vh;overflow:auto}
+.av-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.av-estado{border-radius:999px;padding:3px 10px;font-weight:700;font-size:.85em}.av-estado.ok{background:#1b5e20;color:#c8e6c9}.av-estado.pausa{background:#5d4037;color:#ffe0b2}
+.av-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.av-tabs button{border-radius:8px;padding:6px 10px;cursor:pointer}.av-tabs button.on{background:#ffb74d;color:#1a1200;font-weight:700}
+.av-form fieldset{border:1px solid #2a3a4d;border-radius:10px;margin:8px 0;padding:8px 12px}.av-form legend{font-weight:800;color:#ffb74d;padding:0 6px}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 14px}
+.av-chk{display:block;font-size:.92em;line-height:1.35;padding:2px 0}.av-chk .nota{display:block;margin-left:22px;font-size:.85em}.av-off{opacity:.55}
+.av-fila{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}.av-fila label{display:flex;flex-direction:column;font-size:.9em;gap:3px;min-width:180px;flex:1}
+.av-fila input,.av-fila select{padding:5px 7px;border-radius:6px}
+.av-acc{position:sticky;bottom:-1px;background:inherit;padding:8px 0;flex-wrap:wrap}
+.av-env{border:1px solid #2a3a4d;border-radius:8px;padding:6px 10px;margin:6px 0}.av-env.nuevo{border-color:#ffb74d}
+.av-pre{white-space:pre-wrap;font-family:inherit;font-size:.9em;line-height:1.45;max-height:50vh;overflow:auto;background:rgba(255,255,255,.03);padding:8px;border-radius:8px}
+.bien{color:#81c784}
+/* Mis plataformas / COMPRAR-VENDER */
+.pl-cab{background:#26a69a;color:#fff;font-weight:800;border:0;border-radius:999px;padding:6px 12px;margin:0 6px;cursor:pointer}
+.op-b{background:#1b5e20;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}.op-b.v{background:#b71c1c}
+.pl-modos{display:flex;gap:6px;flex-wrap:wrap}.pl-modos button{border-radius:8px;padding:6px 10px;cursor:pointer}.pl-modos button.on{background:#26a69a;color:#fff;font-weight:700}.pl-modos button.off{opacity:.55}
+.pl-card,.pl-rev{border:1px solid #2a3a4d;border-radius:10px;padding:8px 12px;margin:8px 0}.pl-rev{border-color:#26a69a}
+.pl-fila{padding:5px 0;border-bottom:1px solid #1f2b3a}
+.li-ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}.li-7 th{width:34%;text-align:left}.li-div{border-left:3px solid #ffb74d;padding-left:6px}

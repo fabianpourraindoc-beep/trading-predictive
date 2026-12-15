@@ -73,6 +73,29 @@
       {t: "En Observados quedan los activos que seguís, y la cola de investigación automática del motor.",
         a: function () { return ir("observados").then(function () { return $("#contenido"); }); }}
     ];
+    function quitar(id) { var m = document.getElementById(id); if (m) m.remove(); return dormir(300); }
+    p.push(
+      {t: "Este es AVISADO, junto a la campana. Acá cada cliente arma sus propios informes sin depender de nadie: elige qué recibir, como oportunidades de compra y venta, riesgo en su wallet o cambios del Modo Piloto; cada cuánto, desde inmediato hasta semanal; y por dónde: dentro del sitio, con avisos push o por correo.",
+        a: function () { if (window.QTE150_AVISADO) window.QTE150_AVISADO.abrir("config"); return esperar("#avDlg .caja"); }},
+      {t: "La configuración se guarda en el servidor, en la cuenta del cliente: es la misma en todos los productos y en cualquier dispositivo. Puede pedir un informe de prueba, ver el historial de cada envío con su estado, y pausar los avisos.",
+        a: function () { return esperar("#avDlg .av-acc"); }},
+      {t: "Ahora Mis plataformas de inversión. El cliente conecta sus cuentas en intermediarios externos, ve saldos, posiciones, órdenes y movimientos de todas juntas, y elige su preferida. El dinero queda siempre en el intermediario, y QTE nunca pide permisos de retiro.",
+        a: function () { return quitar("avDlg").then(function () { if (window.QTE150_PLAT) window.QTE150_PLAT.abrir("resumen"); return esperar("#plDlg .caja"); }); }},
+      {t: "Hay tres modos separados: aprendizaje, simulación o sandbox, e inversión real, que está bloqueada hasta tener la autorización y las aprobaciones correspondientes.",
+        a: function () { return esperar("#plDlg .pl-modos"); }},
+      {t: "Desde cualquier ficha se puede comprar o vender en la plataforma elegida. Antes de enviar nada, una pantalla de revisión muestra la comisión, el riesgómetro, la lectura de QTE y las advertencias, y permite activar el Modo Piloto.",
+        a: function () {
+          return quitar("plDlg").then(function () { var b = $("article.card button[data-a='op_comprar']"); if (!b) return ir(window.QTE150.MODOS[window.QTE150.estado.modo][0]); })
+            .then(function () { return clic("article.card button[data-a='op_comprar']"); }).then(function () { return esperar("#orDlg #orRev"); })
+            .then(function (b) { if (b) b.click(); return esperar("#orDlg .pl-rev"); });
+        }}
+    );
+    if (V === "lithium") p.push(
+      {t: "LITHIUM agrega Instrumentos y acontecimientos: para cada mercado, litio, petróleo, gas o minerales, responde siete preguntas: qué acontecimiento se forma, qué mercado afecta, qué instrumentos tienen exposición comprobable, qué dirección ve el motor, qué alternativas hay, dónde se operan y con qué riesgo.",
+        a: function () { return quitar("orDlg").then(function () { return ir("instrumentos"); }).then(function () { return esperar(".li-7"); }); }},
+      {t: "Nunca confunde la materia prima con la empresa que la produce: mide cuánto se mueven juntas y muestra la divergencia reciente. Y desde cada instrumento se puede comprar, vender, observar, profundizar, activar el Modo Piloto o sumarlo a AVISADO.",
+        a: function () { return esperar(".li-div").then(function (x) { return x ? x.closest("article") : $(".li-ins"); }); }});
+    else p.push({t: "Cierro la revisión sin confirmar: en la demo las órdenes van al Simulador QTE o al sandbox del intermediario.", a: function () { return quitar("orDlg").then(function () { return $("#contenido"); }); }});
     if (V === "lithium") p.push({t: "LITHIUM suma el mapa mundial interactivo de acontecimientos del sector energético, que se abre desde esta pestaña.", a: function () { return $("a.tabmapa"); }});
     p.push(
       {t: "En el nivel profesional, un agente administra las wallets de varios clientes y puede crear contratos tokenizados con dinero en escrow, preparados para WorkLoom. En la demo, el dinero es virtual.",
