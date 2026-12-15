@@ -1,14 +1,16 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QTE V150</title><link rel="stylesheet" href="../assets/qte150.css?v=6"></head>
+<title>QTE V150</title><link rel="stylesheet" href="../assets/qte150.css?v=10"></head>
 <body data-v="lithium">
 <section id="login" class="login oculto"><div class="marca">LITH<span>IUM</span></div><p class="nota">Fenómenos energéticos, geopolíticos y del litio · motor QTE V150. Ingresá con tu usuario de la demo.</p>
 <form id="formLogin"><label>Usuario<input id="lu" autocomplete="username" required></label><label>Contraseña<input id="lc" type="password" autocomplete="current-password" required></label>
 <button type="submit">Ingresar</button><p id="lerr" class="mal"></p></form></section>
-<div id="app" class="oculto"><header class="top"><div><div class="marca">LITH<span>IUM</span></div><div class="meta">Fenómenos energéticos, geopolíticos y del litio · <span id="metaMotor">QTE V150</span></div>
-<div class="productos">QTE: <a href='trading'>Trading Predictive</a> <a href='lithium' class="on">Lithium</a> <a href='cereales'>Cereales</a> <a href='apostando'>Apostando</a></div></div>
-<nav class="tabs"><button data-tab="vigentes" class="on">Detecciones vigentes</button><button data-tab="historicos">Aciertos históricos</button><button data-tab="observados">Observados</button><button data-tab="cartera">Cartera virtual</button></nav>
-<div class="meta"><span id="usuario"></span> · <button id="salir" class="chip">Salir</button></div></header>
+<div id="app" class="oculto"><header class="top"><div><div class="marca">LITH<span>IUM</span></div><div class="meta">Fenómenos energéticos, geopolíticos y del litio · <span id="metaMotor">QTE V150</span></div></div>
+<form id="fbuscar" class="buscar" role="search"><input id="ibuscar" maxlength="60" placeholder="Buscá un activo por nombre o símbolo (ej. AAPL, oro, Tesla)…" aria-label="Buscar"><button>Buscar</button></form>
+<div class="meta"><label class="modo">Modo <select id="modo" aria-label="Modo de uso"><option value="inicial">Inicial</option><option value="intermedio">Intermedio</option><option value="profesional">Profesional</option></select></label>
+<span id="campana" class="campana" title="Alertas nuevas">🔔<b id="nalertas"></b></span> <span id="usuario"></span> · <button id="salir" class="chip">Salir</button></div>
+<nav class="tabs" id="tabs"></nav></header>
+<div id="guia" class="guia oculto"></div>
 <main id="contenido"></main>
 <footer class="nota" style="text-align:center;padding:20px">Demo de investigación · versión aislada · operaciones exclusivamente virtuales · sin promesas de ganancia.</footer></div>
 <div id="modal" class="modal"><div class="caja" id="modalCuerpo"></div></div><div id="toast" class="toast"></div>
-<script src="../assets/qte150.js?v=6"></script></body></html>
+<script src="../assets/qte150.js?v=10"></script></body></html>

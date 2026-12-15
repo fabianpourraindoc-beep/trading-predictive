@@ -1,0 +1,739 @@
+{
+ "version": "1",
+ "pasos_guiados": [
+  {
+   "id": "p1",
+   "titulo": "Detecciones vigentes",
+   "pestana": "vigentes",
+   "texto": "Esta es la pantalla de inicio. Cada tarjeta es un caso donde el motor encontró algo para estudiar hoy. Todo lo que ves acá es virtual: no hay dinero, órdenes ni apuestas reales.",
+   "accion": "Recorré las tarjetas de Detecciones vigentes y abrí una que te llame la atención."
+  },
+  {
+   "id": "p2",
+   "titulo": "Cómo leer D, M y T",
+   "pestana": "vigentes",
+   "texto": "Cada tarjeta muestra tres letras. D es la dirección (si el precio sube o baja), M es la magnitud (qué tan grande es el movimiento en el primer cruce) y T es el tiempo (en qué sesión ocurre ese cruce). El verde indica que el motor espera una suba y el rojo, una baja; el cruce es el primer cierre que se mueve más allá del umbral del producto (lo ves en el gráfico como banda punteada) dentro del plazo indicado.",
+   "accion": "Mirá una tarjeta y ubicá las letras D, M y T con su color."
+  },
+  {
+   "id": "p3",
+   "titulo": "Qué significa «determinada»",
+   "pestana": "historicos",
+   "texto": "Una variable está determinada solo si la fórmula que la emite, en al menos 30 casos anteriores, acertó más que un control simple, por ejemplo «siempre lo que pasó más veces». Se mide walk-forward: cada caso se evalúa usando únicamente datos del pasado. Si una letra no está determinada, el motor no la afirma y el caso sigue en investigación.",
+   "accion": "Entrá en Históricos y compará el acierto de la fórmula contra el acierto del control."
+  },
+  {
+   "id": "p4",
+   "titulo": "El Riesgómetro",
+   "pestana": "vigentes",
+   "texto": "El Riesgómetro marca riesgo bajo, medio o alto. Se calcula con la volatilidad reciente del activo y con la proporción de cruces en contra que hubo en situaciones parecidas. Un riesgo alto no significa que vaya a salir mal, sino que el resultado puede variar mucho.",
+   "accion": "Buscá el Riesgómetro en una tarjeta y fijate si está en bajo, medio o alto."
+  },
+  {
+   "id": "p5",
+   "titulo": "Abrí una ficha y conversá con QTE",
+   "pestana": "vigentes",
+   "texto": "Al tocar una tarjeta se abre la ficha completa: qué variables están determinadas, con cuántos casos, cuál es el control y qué la invalidaría. Desde la ficha podés hacerle preguntas a QTE en lenguaje simple. Si el caso no tiene ninguna variable determinada, podés pedir «profundizar» para que la investigación automática le dé prioridad.",
+   "accion": "Abrí una ficha y preguntale a QTE «¿por qué esta variable está determinada?»."
+  },
+  {
+   "id": "p6",
+   "titulo": "Observar y activar avisos",
+   "pestana": "observados",
+   "texto": "Si un activo te interesa pero todavía no querés comprarlo, marcalo como observado. Podés activar avisos para que QTE te avise cuando ese activo pueda moverse. Observar no compromete nada y te ayuda a no decidir apurado.",
+   "accion": "Tocá «Observar» en una ficha, activá los avisos y después revisá la pestaña Observados."
+  },
+  {
+   "id": "p7",
+   "titulo": "Comprar o vender virtual en la wallet",
+   "pestana": "wallet",
+   "texto": "En la wallet practicás con dinero ficticio. Elegís cuánto comprar o vender y ves cómo evoluciona tu cartera virtual. La recomendación automática y tu decisión son independientes: vos decidís comprar, vender, observar o pedir avisos.",
+   "accion": "Hacé una compra virtual chica, revisala en la Wallet y probá venderla."
+  },
+  {
+   "id": "p8",
+   "titulo": "La pantalla de Alertas",
+   "pestana": "alertas",
+   "texto": "Las alertas te avisan cuando un activo de tu wallet tiene riesgo de bajar o cuando uno que observás puede moverse. Una alerta es una invitación a revisar, no una orden de actuar. Leé la ficha antes de decidir.",
+   "accion": "Abrí Alertas, elegí una y tocá para ver la ficha relacionada."
+  },
+  {
+   "id": "p9",
+   "titulo": "Recomendación por objetivo",
+   "pestana": "recomendacion",
+   "texto": "Acá contás qué buscás: un objetivo, un plazo y cuánto riesgo tolerás. QTE te propone una combinación virtual acorde, o te sugiere no operar y quedarte en efectivo si nada encaja. Ninguna propuesta es una promesa de ganancia.",
+   "accion": "Cargá un objetivo de ejemplo con un plazo y un nivel de riesgo y leé la propuesta."
+  },
+  {
+   "id": "p10",
+   "titulo": "Los cursos",
+   "pestana": "cursos",
+   "texto": "En Cursos tenés lecciones cortas con una pregunta al final de cada una. Empezá por los de nivel inicial: probabilidad, D/M/T y gestión del riesgo. Podés volver a este recorrido cuando quieras.",
+   "accion": "Abrí el curso «Qué es una predicción probabilística» y respondé la primera pregunta."
+  }
+ ],
+ "cursos": [
+  {
+   "id": "c1",
+   "titulo": "Qué es una predicción probabilística",
+   "nivel": "inicial",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales",
+    "apostando"
+   ],
+   "duracion_min": 6,
+   "resumen": "Entendé por qué una predicción habla de chances y nunca de certezas.",
+   "lecciones": [
+    {
+     "titulo": "Probabilidad no es certeza",
+     "texto": "Una predicción probabilística dice qué tan probable es algo, no que vaya a pasar seguro. Si un pronóstico del tiempo da 70 % de lluvia, en 3 de cada 10 días parecidos no llueve, y eso no significa que el pronóstico esté mal.\n\nQTE trabaja igual: estima chances a partir de lo que pasó en situaciones parecidas. Nunca te va a prometer un resultado.",
+     "pregunta": {
+      "enunciado": "Si QTE da una chance alta de suba y el precio baja, ¿qué significa?",
+      "opciones": [
+       "Que el motor está roto",
+       "Que ocurrió uno de los casos posibles que la probabilidad ya contemplaba",
+       "Que hay que hacer lo contrario la próxima vez"
+      ],
+      "correcta": 1,
+      "explicacion": "Una probabilidad alta deja espacio para que pase lo contrario. Para evaluar un motor hay que mirar muchos casos, no uno solo."
+     }
+    },
+    {
+     "titulo": "Se juzga en muchos casos",
+     "texto": "Un solo acierto o un solo error no dicen casi nada. Lo que importa es cómo le va al método en muchos casos parecidos, medidos de forma honesta.\n\nPor eso QTE guarda cada predicción con su fecha y después registra el resultado, incluso cuando falla.",
+     "pregunta": {
+      "enunciado": "¿Cuál es la forma correcta de evaluar si un método predice bien?",
+      "opciones": [
+       "Mirar el último resultado",
+       "Mirar muchos casos registrados antes de conocer el resultado",
+       "Preguntarle a otros usuarios"
+      ],
+      "correcta": 1,
+      "explicacion": "Solo una serie larga de casos registrados de antemano permite separar habilidad de suerte."
+     }
+    },
+    {
+     "titulo": "Incertidumbre y no operar",
+     "texto": "Toda predicción trae incertidumbre. A veces lo más sensato es no hacer nada y quedarse en efectivo.\n\nCuando el motor no encuentra evidencia suficiente, lo dice. «No operar» también es una decisión válida.",
+     "pregunta": {
+      "enunciado": "Si ninguna variable está determinada para un activo, ¿qué es razonable?",
+      "opciones": [
+       "Comprar igual porque algo va a pasar",
+       "Esperar, observar o pedir que se profundice",
+       "Invertir el doble"
+      ],
+      "correcta": 1,
+      "explicacion": "Sin evidencia medida, observar o esperar es más prudente que actuar por impulso."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "titulo": "D, M y T: las tres variables del motor",
+   "nivel": "inicial",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales"
+   ],
+   "duracion_min": 7,
+   "resumen": "Aprendé qué miden la dirección, la magnitud y el tiempo, y cómo se combinan.",
+   "lecciones": [
+    {
+     "titulo": "El cruce: la regla de medición",
+     "texto": "El motor define un «cruce»: el primer cierre que se mueve ±U % dentro de H sesiones. En Trading es ±2 % en 5 sesiones, en Lithium ±5 % en 10 y en Cereales ±3 % en 10.\n\nUna sesión es un día de mercado. El cierre es el último precio de esa sesión.",
+     "pregunta": {
+      "enunciado": "En Cereales, ¿cuándo hay un cruce?",
+      "opciones": [
+       "Cuando un cierre se mueve ±3 % dentro de 10 sesiones",
+       "Cuando el precio cambia cualquier cantidad",
+       "Cuando un cierre se mueve ±2 % en 5 sesiones"
+      ],
+      "correcta": 0,
+      "explicacion": "En Cereales el umbral es ±3 % y la ventana es de 10 sesiones."
+     }
+    },
+    {
+     "titulo": "Tres variables independientes",
+     "texto": "D es la dirección: si el primer cruce es hacia arriba (verde) o hacia abajo (rojo). M es la magnitud: qué tan grande es el movimiento en ese primer cruce. T es el tiempo: en qué sesión ocurre.\n\nSon independientes: el motor puede saber algo sobre el tiempo y nada sobre la dirección, o al revés.",
+     "pregunta": {
+      "enunciado": "¿Qué mide la variable T?",
+      "opciones": [
+       "El tamaño del movimiento",
+       "En qué sesión ocurre el cruce",
+       "Si el precio sube o baja"
+      ],
+      "correcta": 1,
+      "explicacion": "T es el tiempo: la sesión en la que aparece el primer cruce."
+     }
+    },
+    {
+     "titulo": "Las combinaciones",
+     "texto": "Según qué variables estén determinadas, un caso puede ser DMT, DM, DT, MT, D, M o T. Por ejemplo, «DT» significa que la dirección y el tiempo están determinadas y la magnitud no.\n\nHay casos sin ninguna variable determinada: siguen en investigación automática y podés pedir «profundizar» para darles prioridad.",
+     "pregunta": {
+      "enunciado": "Un caso marcado «MT», ¿qué te dice?",
+      "opciones": [
+       "Que se sabe si sube o baja",
+       "Que la magnitud y el tiempo están determinadas, pero la dirección no",
+       "Que las tres variables están determinadas"
+      ],
+      "correcta": 1,
+      "explicacion": "En MT falta la D: el motor no tiene evidencia suficiente sobre la dirección."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "titulo": "Acierto contra control: por qué importa",
+   "nivel": "inicial",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales",
+    "apostando"
+   ],
+   "duracion_min": 6,
+   "resumen": "Entendé por qué un porcentaje de acierto solo vale si supera a una regla simple.",
+   "lecciones": [
+    {
+     "titulo": "Qué es un control",
+     "texto": "Un control es una regla tonta que cualquiera puede aplicar, como «siempre decir lo que pasó más veces». Si el precio subió en la mayoría de los casos anteriores, decir siempre «sube» ya acierta bastante sin ninguna inteligencia.\n\nPor eso un acierto alto, solo, no prueba nada.",
+     "pregunta": {
+      "enunciado": "¿Para qué sirve comparar contra un control?",
+      "opciones": [
+       "Para saber si el método agrega algo más allá de una regla simple",
+       "Para inflar el porcentaje",
+       "No sirve para nada"
+      ],
+      "correcta": 0,
+      "explicacion": "Si el método no supera al control, no aporta información nueva."
+     }
+    },
+    {
+     "titulo": "Determinada: 30 casos y mejor que el control",
+     "texto": "En QTE una variable está determinada solo si la fórmula emite y, en al menos 30 casos anteriores, acertó más que el control. Con menos casos el resultado podría ser casualidad.\n\nSi no se cumplen las dos condiciones, la variable no se afirma.",
+     "pregunta": {
+      "enunciado": "Una fórmula acertó más que el control, pero solo en 12 casos. ¿Está determinada?",
+      "opciones": [
+       "Sí, porque ganó",
+       "No, porque hacen falta al menos 30 casos",
+       "Depende del color"
+      ],
+      "correcta": 1,
+      "explicacion": "Se piden las dos cosas: al menos 30 casos y superar al control."
+     }
+    },
+    {
+     "titulo": "Walk-forward: sin mirar el futuro",
+     "texto": "Walk-forward significa que cada caso se evalúa usando solo datos que existían antes de ese momento. Así se evita «hacer trampa» con información que en la vida real todavía no tendrías.\n\nUn método que se prueba mirando el futuro parece excelente en el papel y falla en la práctica.",
+     "pregunta": {
+      "enunciado": "¿Qué evita la evaluación walk-forward?",
+      "opciones": [
+       "Que el método use datos del futuro para evaluarse",
+       "Que el mercado se mueva",
+       "Que existan costos"
+      ],
+      "correcta": 0,
+      "explicacion": "Walk-forward imita lo que hubieras sabido en cada momento, sin información posterior."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "titulo": "Riesgo y tamaño de posición",
+   "nivel": "inicial",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales",
+    "apostando"
+   ],
+   "duracion_min": 7,
+   "resumen": "Aprendé a decidir cuánto poner en cada operación para que un error no te saque del juego.",
+   "lecciones": [
+    {
+     "titulo": "Leer el Riesgómetro",
+     "texto": "El Riesgómetro dice bajo, medio o alto según la volatilidad reciente (cuánto se mueve el precio) y la proporción de cruces en contra en situaciones parecidas.\n\nUn riesgo alto pide prudencia: posiciones más chicas o directamente observar.",
+     "pregunta": {
+      "enunciado": "Si el Riesgómetro marca alto, ¿qué conviene?",
+      "opciones": [
+       "Poner más dinero para ganar más",
+       "Usar una posición más chica u observar",
+       "Ignorarlo"
+      ],
+      "correcta": 1,
+      "explicacion": "Más riesgo significa resultados más variables; achicar la posición limita el daño posible."
+     }
+    },
+    {
+     "titulo": "Tamaño de posición",
+     "texto": "El tamaño de posición es cuánto de tu capital ponés en una sola operación. Si ponés todo en una, un solo error puede costarte mucho.\n\nUna regla prudente muy usada es que cada operación arriesgue solo una parte chica del total. Así podés equivocarte varias veces y seguir aprendiendo.",
+     "pregunta": {
+      "enunciado": "¿Por qué conviene que cada operación sea una parte chica del total?",
+      "opciones": [
+       "Porque así nunca se pierde",
+       "Porque un error no te deja sin capital para seguir",
+       "Porque el motor lo exige"
+      ],
+      "correcta": 1,
+      "explicacion": "Las pérdidas son parte del proceso; el tamaño chico evita que una sola sea grave."
+     }
+    },
+    {
+     "titulo": "No invertir lo que no podés perder",
+     "texto": "Solo se invierte o se apuesta dinero cuya pérdida no afecte tus gastos, deudas ni tranquilidad. En esta demo todo es virtual, justamente para practicar sin ese riesgo.\n\nSi algún día operás de verdad, primero definí cuánto podrías perder sin problemas.",
+     "pregunta": {
+      "enunciado": "¿Qué dinero no deberías usar nunca para invertir?",
+      "opciones": [
+       "El que necesitás para gastos esenciales",
+       "El dinero virtual de la demo",
+       "Un monto chico que podés perder"
+      ],
+      "correcta": 0,
+      "explicacion": "Usar dinero necesario agrega presión y empuja a malas decisiones."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "titulo": "Diversificación",
+   "nivel": "inicial",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales"
+   ],
+   "duracion_min": 5,
+   "resumen": "Entendé por qué repartir entre activos distintos reduce el impacto de un solo error.",
+   "lecciones": [
+    {
+     "titulo": "No todos los huevos en la misma canasta",
+     "texto": "Diversificar es repartir el capital entre varios activos. Si a uno le va mal, los demás pueden compensar.\n\nNo elimina el riesgo, pero evita que un solo resultado decida todo.",
+     "pregunta": {
+      "enunciado": "¿Qué logra la diversificación?",
+      "opciones": [
+       "Garantiza ganancias",
+       "Reduce el impacto de que un solo activo salga mal",
+       "Elimina todo el riesgo"
+      ],
+      "correcta": 1,
+      "explicacion": "Diversificar reparte el riesgo; no lo hace desaparecer."
+     }
+    },
+    {
+     "titulo": "Diversificar de verdad",
+     "texto": "Tener cinco activos que se mueven igual no es diversificar. Si todos dependen de lo mismo (por ejemplo, cinco empresas del mismo sector), caen juntos.\n\nMezclar sectores o mercados distintos, como acciones, litio y granos, suele dar una diversificación más real.",
+     "pregunta": {
+      "enunciado": "¿Cuál cartera está más diversificada?",
+      "opciones": [
+       "Cinco acciones del mismo sector",
+       "Activos de mercados distintos que no se mueven siempre igual",
+       "Un solo ETF de una empresa"
+      ],
+      "correcta": 1,
+      "explicacion": "La diversificación sirve cuando los activos no reaccionan todos a lo mismo."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "titulo": "Horizonte y costos",
+   "nivel": "inicial",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales",
+    "apostando"
+   ],
+   "duracion_min": 6,
+   "resumen": "Aprendé por qué el plazo y los costos cambian el resultado final.",
+   "lecciones": [
+    {
+     "titulo": "El horizonte",
+     "texto": "El horizonte es el plazo en el que esperás que se cumpla una idea. Las detecciones de QTE tienen un horizonte propio: por ejemplo, en Trading se mira el primer cruce dentro de 5 sesiones.\n\nQTE propone un período de tenencia; vos podés cambiarlo, pero conviene saber que la evidencia se midió para ese plazo.",
+     "pregunta": {
+      "enunciado": "Si una detección se midió para 5 sesiones, ¿qué pasa si la mantenés 6 meses?",
+      "opciones": [
+       "La evidencia sigue valiendo igual",
+       "Estás fuera del plazo para el que se midió la evidencia",
+       "El riesgo desaparece"
+      ],
+      "correcta": 1,
+      "explicacion": "La evidencia vale para el horizonte en el que se midió; fuera de él es otra apuesta."
+     }
+    },
+    {
+     "titulo": "Los costos se comen la ganancia",
+     "texto": "Cada operación real tiene costos: comisiones, la diferencia entre precio de compra y de venta (spread) e impuestos. En apuestas, el margen de la casa cumple ese papel.\n\nUn movimiento chico puede quedar en cero o en pérdida después de costos.",
+     "pregunta": {
+      "enunciado": "¿Por qué operar muchas veces puede perjudicar?",
+      "opciones": [
+       "Porque cada operación suma costos",
+       "Porque el mercado se cansa",
+       "No perjudica nunca"
+      ],
+      "correcta": 0,
+      "explicacion": "Más operaciones son más costos acumulados que reducen el resultado neto."
+     }
+    },
+    {
+     "titulo": "Paciencia y plan",
+     "texto": "Definí antes de entrar cuánto tiempo vas a esperar y qué te haría salir. Cambiar de plan en el medio por nervios suele salir caro.\n\nTambién está bien no operar cuando nada encaja con tu plazo.",
+     "pregunta": {
+      "enunciado": "¿Cuándo conviene definir el plazo y la salida?",
+      "opciones": [
+       "Antes de entrar",
+       "Cuando el precio ya cayó",
+       "Nunca"
+      ],
+      "correcta": 0,
+      "explicacion": "Decidir en frío, antes de entrar, protege de las decisiones impulsivas."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "titulo": "Cómo usar las alertas sin sobreoperar",
+   "nivel": "intermedio",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales",
+    "apostando"
+   ],
+   "duracion_min": 5,
+   "resumen": "Usá las alertas como recordatorio para revisar, no como orden de actuar.",
+   "lecciones": [
+    {
+     "titulo": "Qué te avisan las alertas",
+     "texto": "Las alertas te avisan cuando un activo de tu wallet tiene riesgo de bajar o cuando uno que observás puede moverse.\n\nSon un llamado a mirar la ficha, no una instrucción automática.",
+     "pregunta": {
+      "enunciado": "Llega una alerta de riesgo de baja en tu wallet. ¿Qué hacés primero?",
+      "opciones": [
+       "Vendo todo sin mirar",
+       "Abro la ficha y reviso la evidencia y el riesgo",
+       "La borro"
+      ],
+      "correcta": 1,
+      "explicacion": "La alerta es una invitación a revisar; la decisión sigue siendo tuya."
+     }
+    },
+    {
+     "titulo": "Sobreoperar",
+     "texto": "Sobreoperar es comprar y vender demasiado seguido, muchas veces por ansiedad. Suma costos y errores.\n\nUna buena práctica es activar avisos solo en los activos que realmente te importan y revisarlos con calma.",
+     "pregunta": {
+      "enunciado": "¿Qué ayuda a no sobreoperar?",
+      "opciones": [
+       "Activar avisos en todos los activos",
+       "Elegir pocos activos para seguir y decidir con un plan",
+       "Reaccionar a cada aviso al instante"
+      ],
+      "correcta": 1,
+      "explicacion": "Menos ruido y un plan claro reducen las decisiones impulsivas."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "titulo": "Cómo leer velas japonesas",
+   "nivel": "inicial",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales"
+   ],
+   "duracion_min": 6,
+   "resumen": "Aprendé a leer apertura, máximo, mínimo y cierre en un gráfico de velas.",
+   "lecciones": [
+    {
+     "titulo": "Las cuatro partes de una vela",
+     "texto": "Cada vela resume una sesión con cuatro precios: apertura (el primero), máximo (el más alto), mínimo (el más bajo) y cierre (el último).\n\nEl cuerpo va de la apertura al cierre. Las líneas finas de arriba y abajo, llamadas mechas, llegan al máximo y al mínimo.",
+     "pregunta": {
+      "enunciado": "¿Qué marca la mecha superior de una vela?",
+      "opciones": [
+       "El precio de cierre",
+       "El máximo de la sesión",
+       "La apertura"
+      ],
+      "correcta": 1,
+      "explicacion": "La mecha superior llega hasta el precio más alto que tocó el activo en la sesión."
+     }
+    },
+    {
+     "titulo": "Velas que suben y velas que bajan",
+     "texto": "Si el cierre quedó por encima de la apertura, la vela es alcista y suele mostrarse en verde. Si el cierre quedó por debajo, es bajista y suele mostrarse en rojo.\n\nEs la misma idea de colores que usa D en QTE: verde sube, rojo baja.",
+     "pregunta": {
+      "enunciado": "Una vela abre en 100 y cierra en 97. ¿Cómo es?",
+      "opciones": [
+       "Alcista, verde",
+       "Bajista, roja",
+       "No se puede saber"
+      ],
+      "correcta": 1,
+      "explicacion": "Cerró por debajo de la apertura: es una vela bajista."
+     }
+    },
+    {
+     "titulo": "No leer de más",
+     "texto": "Una vela sola cuenta lo que pasó en una sesión, no lo que va a pasar. Muchos patrones de velas famosos no superan a un control simple cuando se miden con cuidado.\n\nUsá las velas para entender el movimiento, y la evidencia medida para decidir.",
+     "pregunta": {
+      "enunciado": "¿Una sola vela grande verde garantiza que mañana sube?",
+      "opciones": [
+       "Sí",
+       "No, describe el pasado y no garantiza el futuro",
+       "Solo los lunes"
+      ],
+      "correcta": 1,
+      "explicacion": "Las velas describen lo ocurrido; no son una predicción por sí mismas."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c9",
+   "titulo": "Materias primas: litio y granos",
+   "nivel": "intermedio",
+   "productos": [
+    "lithium",
+    "cereales"
+   ],
+   "duracion_min": 7,
+   "resumen": "Conocé qué mueve los precios del litio y de los granos: oferta, clima y estacionalidad.",
+   "lecciones": [
+    {
+     "titulo": "Oferta y demanda",
+     "texto": "Las materias primas se mueven sobre todo por oferta y demanda. En el litio pesan la apertura o el cierre de minas y la demanda de baterías. En los granos, el tamaño de las cosechas y el consumo.\n\nCuando aparece mucha oferta nueva, el precio tiende a presionarse a la baja, aunque no siempre pasa.",
+     "pregunta": {
+      "enunciado": "Si se anuncian muchas minas nuevas de litio, ¿qué presión suele haber sobre el precio?",
+      "opciones": [
+       "A la baja, por más oferta",
+       "Siempre al alza",
+       "Ninguna"
+      ],
+      "correcta": 0,
+      "explicacion": "Más oferta suele presionar el precio a la baja, pero otros factores pueden compensar."
+     }
+    },
+    {
+     "titulo": "Clima y estacionalidad en los granos",
+     "texto": "Los granos dependen del clima: una sequía o una inundación en una zona productora puede cambiar las expectativas de cosecha. También hay estacionalidad: épocas de siembra y de cosecha que se repiten cada año.\n\nPor eso en Cereales el motor mira una ventana más larga: ±3 % en 10 sesiones.",
+     "pregunta": {
+      "enunciado": "¿Qué es la estacionalidad en los granos?",
+      "opciones": [
+       "Patrones que se repiten según la época de siembra y cosecha",
+       "Un precio fijo todo el año",
+       "Una regla del motor"
+      ],
+      "correcta": 0,
+      "explicacion": "Los ciclos agrícolas se repiten año a año e influyen en la oferta."
+     }
+    },
+    {
+     "titulo": "Más volatilidad, umbrales más grandes",
+     "texto": "El litio suele moverse más que muchas acciones; por eso en Lithium el cruce es ±5 % en 10 sesiones. Movimientos grandes en ambos sentidos son normales.\n\nEso hace todavía más importante cuidar el tamaño de posición.",
+     "pregunta": {
+      "enunciado": "¿Por qué Lithium usa un umbral de ±5 %?",
+      "opciones": [
+       "Porque sus precios suelen moverse más",
+       "Porque es más seguro",
+       "Porque nunca baja"
+      ],
+      "correcta": 0,
+      "explicacion": "Un activo más volátil necesita un umbral mayor para que el cruce sea significativo."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "titulo": "Apuestas: probabilidad implícita, margen y juego responsable",
+   "nivel": "intermedio",
+   "productos": [
+    "apostando"
+   ],
+   "duracion_min": 8,
+   "resumen": "Aprendé a convertir cuotas en probabilidades, a ver el margen de la casa y a jugar con límites.",
+   "lecciones": [
+    {
+     "titulo": "Probabilidad implícita",
+     "texto": "Una cuota decimal se puede pasar a probabilidad haciendo 1 dividido la cuota. Por ejemplo, una cuota de 2,00 implica 50 % y una de 4,00 implica 25 %.\n\nEsa es la probabilidad que la casa le asigna al resultado, con su margen incluido.",
+     "pregunta": {
+      "enunciado": "Una cuota decimal de 4,00, ¿qué probabilidad implica?",
+      "opciones": [
+       "40 %",
+       "25 %",
+       "4 %"
+      ],
+      "correcta": 1,
+      "explicacion": "1 dividido 4,00 da 0,25, o sea 25 %."
+     }
+    },
+    {
+     "titulo": "El margen de la casa",
+     "texto": "Si sumás las probabilidades implícitas de todos los resultados de un partido, suele dar más de 100 %. Ese exceso es el margen de la casa: su ganancia asegurada a largo plazo.\n\nQTE quita ese margen antes de comparar, para ver la opinión «limpia» de la casa.",
+     "pregunta": {
+      "enunciado": "Las probabilidades implícitas de un partido suman 105 %. ¿Qué es ese 5 % extra?",
+      "opciones": [
+       "Un error",
+       "El margen de la casa",
+       "Tu ganancia"
+      ],
+      "correcta": 1,
+      "explicacion": "La suma por encima de 100 % refleja el margen que cobra la casa."
+     }
+    },
+    {
+     "titulo": "A, B y C, con honestidad",
+     "texto": "QTE calcula su propia probabilidad sin mirar cuotas y después la compara con la casa sin margen: A = coincide, B = tiene dudas, C = discrepa.\n\nLa historia medida muestra que la casa calibra mejor que QTE en el agregado. Una discrepancia (C) no significa que QTE tenga razón: muchas veces la tiene la casa.",
+     "pregunta": {
+      "enunciado": "Si QTE marca C (discrepa), ¿qué deberías pensar?",
+      "opciones": [
+       "Que es una apuesta segura",
+       "Que hay una diferencia de opinión, y que en el agregado la casa calibró mejor",
+       "Que la casa se equivocó"
+      ],
+      "correcta": 1,
+      "explicacion": "Discrepar no es acertar. La evidencia medida favorece a la casa en el agregado."
+     }
+    },
+    {
+     "titulo": "Juego responsable",
+     "texto": "Apostar es solo para mayores de edad. Poné un límite de dinero y de tiempo antes de empezar y respetalo.\n\nNunca persigas pérdidas: apostar más para recuperar lo perdido suele agrandar el problema. Si el juego deja de ser un entretenimiento, pedí ayuda. En esta demo todo es virtual.",
+     "pregunta": {
+      "enunciado": "Perdiste lo que te habías propuesto como límite. ¿Qué hacés?",
+      "opciones": [
+       "Apuesto el doble para recuperar",
+       "Paro, porque el límite está para respetarlo",
+       "Pido prestado"
+      ],
+      "correcta": 1,
+      "explicacion": "Perseguir pérdidas es una de las conductas más dañinas en el juego."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c11",
+   "titulo": "Sesgos psicológicos: FOMO y aversión a la pérdida",
+   "nivel": "intermedio",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales",
+    "apostando"
+   ],
+   "duracion_min": 6,
+   "resumen": "Reconocé las trampas mentales que empujan a decidir mal.",
+   "lecciones": [
+    {
+     "titulo": "FOMO: el miedo a quedarse afuera",
+     "texto": "FOMO viene del inglés «fear of missing out»: el miedo a perderse algo. Aparece cuando ves que un precio sube mucho y sentís que tenés que entrar ya.\n\nEntrar tarde y apurado suele ser caro. Antes de actuar, revisá la ficha y tu plan.",
+     "pregunta": {
+      "enunciado": "Un activo subió fuerte toda la semana y sentís urgencia de comprar. ¿Qué es eso?",
+      "opciones": [
+       "Evidencia",
+       "FOMO",
+       "Diversificación"
+      ],
+      "correcta": 1,
+      "explicacion": "La urgencia por algo que ya se movió es la marca típica del FOMO."
+     }
+    },
+    {
+     "titulo": "Aversión a la pérdida",
+     "texto": "A las personas les duele más perder que lo que disfrutan ganar lo mismo. Por eso solemos mantener posiciones perdedoras «hasta que vuelvan» y vender rápido las ganadoras.\n\nDefinir la salida antes de entrar ayuda a no quedar atrapado.",
+     "pregunta": {
+      "enunciado": "¿Qué conducta muestra aversión a la pérdida?",
+      "opciones": [
+       "Seguir un plan de salida definido antes",
+       "Negarse a vender una pérdida esperando que vuelva",
+       "Diversificar"
+      ],
+      "correcta": 1,
+      "explicacion": "Aferrarse a una pérdida para no aceptarla es el efecto clásico de este sesgo."
+     }
+    },
+    {
+     "titulo": "Exceso de confianza",
+     "texto": "Después de algunos aciertos es fácil creer que uno «la tiene clara» y agrandar las posiciones. Unos pocos casos no prueban habilidad.\n\nQTE pide al menos 30 casos para afirmar algo; aplicate la misma vara.",
+     "pregunta": {
+      "enunciado": "Ganaste tres veces seguidas. ¿Qué es lo prudente?",
+      "opciones": [
+       "Triplicar la próxima apuesta",
+       "Mantener el mismo tamaño de posición y seguir midiendo",
+       "Dejar de mirar el riesgo"
+      ],
+      "correcta": 1,
+      "explicacion": "Pocos aciertos pueden ser suerte; el tamaño debe seguir el plan, no el ánimo."
+     }
+    }
+   ]
+  },
+  {
+   "id": "c12",
+   "titulo": "Cómo armar un objetivo realista con plazo",
+   "nivel": "inicial",
+   "productos": [
+    "trading",
+    "lithium",
+    "cereales",
+    "apostando"
+   ],
+   "duracion_min": 6,
+   "resumen": "Definí qué buscás, en cuánto tiempo y con cuánto riesgo, antes de operar.",
+   "lecciones": [
+    {
+     "titulo": "Objetivo, plazo y riesgo",
+     "texto": "Un buen objetivo tiene tres partes: qué querés lograr, en cuánto tiempo y cuánto riesgo estás dispuesto a tolerar. «Ganar mucho rápido» no es un objetivo: es un deseo.\n\nEn la pestaña Recomendación cargás esas tres cosas y QTE te propone una combinación virtual o te sugiere no operar.",
+     "pregunta": {
+      "enunciado": "¿Cuál es un objetivo mejor planteado?",
+      "opciones": [
+       "Ganar mucho ya",
+       "Practicar con una cartera virtual durante tres meses con riesgo bajo",
+       "Duplicar el capital esta semana"
+      ],
+      "correcta": 1,
+      "explicacion": "Tiene plazo, nivel de riesgo y una meta alcanzable."
+     }
+    },
+    {
+     "titulo": "Expectativas realistas",
+     "texto": "Nadie puede garantizar ganancias, y QTE tampoco. Un objetivo que solo se cumple si todo sale perfecto no es realista.\n\nIncluí en tu plan los costos, la posibilidad de pérdidas y la opción de quedarte en efectivo.",
+     "pregunta": {
+      "enunciado": "¿Qué debería incluir tu plan además de la meta?",
+      "opciones": [
+       "Solo la ganancia esperada",
+       "Costos, pérdidas posibles y la opción de no operar",
+       "Nada más"
+      ],
+      "correcta": 1,
+      "explicacion": "Un plan realista contempla lo que puede salir mal."
+     }
+    },
+    {
+     "titulo": "Revisar y ajustar",
+     "texto": "Revisá tu objetivo cada cierto tiempo con calma, no después de cada movimiento. Mirá qué decisiones tomaste y por qué, también las que salieron mal.\n\nAprender de los errores es parte del proceso; QTE también guarda y explica sus predicciones fallidas.",
+     "pregunta": {
+      "enunciado": "¿Cada cuánto conviene revisar el objetivo?",
+      "opciones": [
+       "Cada vez que el precio se mueve",
+       "Cada cierto tiempo definido, con calma",
+       "Nunca"
+      ],
+      "correcta": 1,
+      "explicacion": "Revisar en fechas fijas evita reaccionar al ruido diario."
+     }
+    }
+   ]
+  }
+ ]
+}
