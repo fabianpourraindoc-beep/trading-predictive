@@ -33,7 +33,9 @@ def comprobar(raiz,archivo,fecha,emisiones=None,h=5):
             if y:orden.append(y)
     assert [x['id'] for x in sorted(orden,key=_orden)]==[x['id'] for x in r['items'] if x.get('puesto_tp')]
     assert original==hashlib.sha256(archivo.read_bytes()).hexdigest()
-    assert all(x['emision']['D']=='suba' and x['emision']['M'][0]>0 and x['emision']['validado'] for x in r['fichas'])
+    assert all(x['emision']['D']=='suba' and x['emision']['M'][0]>0 for x in r['fichas'])
+    assert all(x['emision']['validado'] for x in r['fichas_validadas'])
+    assert len(r["revisar_ids"]) == r["parciales"]
     return dict(id_unicos=r['total'],huella_entrada=original,coinciden_acciones_y_orden=True,
                 conteo=r['conteo'],por_ejes=r['grupos'],n_fichas=len(r['fichas']))
 

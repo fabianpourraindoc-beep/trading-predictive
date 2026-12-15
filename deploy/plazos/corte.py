@@ -28,7 +28,7 @@ def auditar(raiz, archivo, fecha, salida, emisiones=None, horizonte=5):
         datos=json.dumps(r,ensure_ascii=False,allow_nan=False,indent=2)
         with os.fdopen(os.open(salida,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"w",encoding="utf-8") as out:
             out.write(datos)
-    return {k:v for k,v in r.items() if k not in ("items","destacados","fichas")}
+    return {k:v for k,v in r.items() if k not in ("items","destacados","fichas","lecturas","fichas_validadas","revisar_ids")}
 
 
 if __name__=="__main__":

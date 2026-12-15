@@ -161,16 +161,19 @@ def resumen(filas, fecha, h, generado, limite=20):
         if r["falta"]:
             pendientes[r["falta"]] += 1
         f = r["emision"]
-        if (f and f["validado"] and f["D"] == "suba" and f["M"] and f["M"][0] > 0 and
+        if (f and f["D"] == "suba" and f["M"] and f["M"][0] > 0 and
                 r.get("puesto_tp") and r["invertible"] and 3 <= h <= 5):
             candidatas.append(r)
     catalogo = len(filas)
+    validadas = [r for r in candidatas if r["emision"]["validado"]]
+    parciales = [r["id"] for r in filas if r["grupo"] not in ("DMT","SIN_EJES")]
     return dict(fecha_datos=fecha, generado_utc=generado, horizonte=h, total=catalogo,
                 total_ok=catalogo-conteo[FALTA], datos_insuficientes=conteo[FALTA],
                 conteo=dict(conteo), conteo_general=dict(original), motivos=dict(motivos),
                 faltantes=dict(pendientes), grupos={k: len(v) for k, v in grupos.items()},
                 destacados={k:v[:10] for k,v in grupos.items() if k != "SIN_EJES"},
-                lecturas=[v for v in filas if v.get("puesto_tp")][:10], alcistas_con_magnitud=len(candidatas), fichas=candidatas[:3], items=filas[:limite])
+                lecturas=[v for v in filas if v.get("puesto_tp")][:10], alcistas_con_magnitud=len(candidatas), fichas=candidatas[:3], validadas=len(validadas), fichas_validadas=validadas[:3],
+                parciales=len(parciales), revisar_ids=parciales, items=filas[:limite])
 
 
 def calcular(doc, h, alertas=()):
@@ -252,6 +255,7 @@ def registrar_panel(app, fichas, datos, err):
         try:
             r = respuesta(fichas,horizonte,Path(datos)/"emisiones_tp.json")
             r.pop("items")
+            r.pop("revisar_ids")
             if hasattr(fichas, "frescura"):
                 r["frescura"] = fichas.frescura()
                 if r["frescura"].get("fecha_datos") != r["fecha_datos"]:

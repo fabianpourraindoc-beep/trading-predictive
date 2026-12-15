@@ -67,7 +67,9 @@
       const unknown=[...'DMT'].filter(k=>!f[k]);
       if(unknown.length)a.append(make('small','En estudio · '+unknown.map(k=>names[k]).join(', ')));
       const box=make('small','Consultando precios…');a.append(box);plot(box,r,signal);
-      a.append(make('small',f.emitido+' · '+f.version));
+      if(r.riesgos?.length)a.append(make('small','Riesgos · '+r.riesgos.map(readable).join(' · ')));
+      if(r.hechos?.length)a.append(make('small','Hechos · '+r.hechos.map(readable).join(' · ')));
+      a.append(make('small',f.emitido+' · '+f.version+' · '+f.proyeccion));
     }
     a.append(make('p','Acción a '+r.horizonte+' sesiones · '+readable(r.accion)));
     if(r.codigos?.length)a.append(make('small',r.codigos.map(readable).join(' · ')));
@@ -85,11 +87,12 @@
     section.append(make('p',Object.entries(d.conteo).map(([k,v])=>readable(k)+' '+v).join('  ·  '),'muted'));
     section.append(make('p','El plazo es el período de evaluación. Cada detección conserva su fecha prevista si el motor la emitió. Los aciertos se verifican al vencer.','muted'));
     if(d.frescura?.estado==='atrasado')section.append(make('p','Corte histórico. Los precios están desactualizados.','warning'));
+    section.append(make('p', d.parciales+' parciales para seguimiento · '+d.validadas+' subas con magnitud validadas por el emisor','muted'));
     if(d.horizonte===5){
       if(d.fichas.length){
         const grid=make('div',null,'grid');
         d.fichas.forEach(r=>grid.append(card(r,signal)));
-        section.append(make('h3','Subas detectadas con magnitud · orden de TP'),grid);
+        section.append(make('h3','Subas detectadas con magnitud · orden de TP'),make('p','El orden no implica una recomendación de compra. Revisá el estado de cada ficha.','muted'),grid);
       }else section.append(make('p','Sin subas verificables con magnitud en el registro de este corte.','warning'));
     }
     const tabs=make('nav'),content=make('div');
