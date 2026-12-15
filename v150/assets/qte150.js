@@ -172,6 +172,16 @@
       "Apertura " + num(o, 4) + " · Máximo " + num(h, 4) + " · Mínimo " + num(l, 4) + " · Cierre " + num(c, 4) + (var1 != null ? " (" + (var1 >= 0 ? "+" : "") + num(var1, 2) + " % contra el cierre anterior)" : "") + "\n" +
       "Cómo se lee: el cuerpo (rectángulo) va de la apertura al cierre; las líneas finas (mechas) marcan el máximo y el mínimo de la sesión.\n" + forma;
   }
+  function niveles(f) {
+    if (AP || !f.precio) return null;
+    var U = (f.metrica ? f.metrica.U : 2) / 100, p = f.precio, d = f.decision || {}, baja = d.sentido === "baja" && d.origen !== "sin_ventaja", sube = d.sentido === "sube" && d.origen !== "sin_ventaja";
+    var compra = baja ? p * (1 - U) : p, venta = baja ? compra * (1 + 2 * U) : p * (1 + U);
+    return {compra: compra, venta: venta, stop: p * (1 - 2.5 * U), cuando: baja ? "esperar a que baje" : sube ? "comprar ahora" : "sin dirección: esperar a que baje", baja: baja, sube: sube};
+  }
+  function planCorto(f) {
+    var nv = niveles(f); if (!nv) return "";
+    return "<div class='plancorto'>🧭 <b>Plan sugerido:</b> " + esc(nv.cuando) + " · comprar ≈ <b class='ok'>" + num(nv.compra, 4) + "</b> · vender ≈ <b class='aviso'>" + num(nv.venta, 4) + "</b> · pérdida máx. ≈ <b class='mal'>" + num(nv.stop, 4) + "</b></div>";
+  }
   function grafico(g, f, alto) {
     var c = (g && g.cierres) || []; if (c.length < 2) return "";
     var velas = (g.velas || []).length === c.length ? g.velas : null;
@@ -179,6 +189,7 @@
     var corte = g.corte != null ? g.corte : c.length - 1, base = c[corte];
     var extra = g.corte != null ? 0 : Math.round(c.length * 0.18);
     var vals = c.concat([base * (1 - U * 1.3), base * (1 + U * 1.3)]);
+    var nv = g.corte == null ? niveles(f) : null; if (nv) vals.push(nv.compra, nv.venta, nv.stop);
     if (velas) velas.forEach(function (v) { if (v) { if (v[1] != null) vals.push(v[1]); if (v[2] != null) vals.push(v[2]); } });
     var n = c.length + extra, lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
     var vd = f.variables || {};
@@ -203,6 +214,10 @@
       s += "<path d='" + c.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p).toFixed(1); }).join(" ") + "' fill='none' stroke='var(--acento)' stroke-width='1.8'/>";
     }
     s += "<line x1='" + X(corte) + "' x2='" + X(corte) + "' y1='" + pad + "' y2='" + (H - pad) + "' stroke='rgba(255,255,255,.4)'/>";
+    if (nv) [[nv.compra, "COMPRAR " + num(nv.compra, 4), "#4caf50"], [nv.venta, "VENDER " + num(nv.venta, 4), "#ffb74d"], [nv.stop, "PÉRDIDA MÁX. " + num(nv.stop, 4), "#ef5350"]].forEach(function (z) {
+      s += "<g class='nivel'><title>" + esc(z[1] + " (sugerido por el Modo Piloto; lo ajustás vos)") + "</title><line x1='" + pad + "' x2='" + (W - pad) + "' y1='" + Y(z[0]).toFixed(1) + "' y2='" + Y(z[0]).toFixed(1) + "' stroke='" + z[2] + "' stroke-width='1.2' stroke-dasharray='6 3'/>" +
+        "<text x='" + (pad + 2) + "' y='" + (Y(z[0]) - 2).toFixed(1) + "' fill='" + z[2] + "' font-size='8' font-weight='700'>" + esc(z[1]) + "</text></g>";
+    });
     if (g.corte == null) {
       var dv = efv(f, "D"), mv = efv(f, "M"), tv = efv(f, "T");
       var xt = tv ? X(corte + extra * ((tv[0] + tv[1]) / 2) / Hs) : X(n - 1);
@@ -326,7 +341,7 @@
     var d = f.decision || {}, c = el("article", {class: "card" + (d.sentido === "baja" && d.origen !== "sin_ventaja" ? " cbaja" : d.sentido === "sube" && d.origen !== "sin_ventaja" ? " csube" : "")});
     var cab = AP ? "<div class='t'><b>" + esc(f.local) + " – " + esc(f.visita) + "</b><span class='precio'>" + esc(f.fecha) + " " + esc(f.hora || "") + "</span></div><div class='precio'>" + esc(f.liga) + "</div>"
       : "<div class='t'><b>" + esc(f.simbolo) + "</b><span class='precio'>" + num(f.precio, 4) + " " + esc(f.moneda || "") + " · " + esc(f.fecha_datos) + "</span></div><div class='precio'>" + esc(f.nombre) + (f.estudio_a_pedido ? " · <span class='chip sub'>estudio a pedido</span>" : "") + "</div>";
-    c.innerHTML = cab + "<div>" + chips(f) + "</div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f)) + decision(f) + riesgo(f) + recomendacion(f) +
+    c.innerHTML = cab + "<div>" + chips(f) + "</div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f)) + (AP ? "" : planCorto(f) + "<div class='acciones accesos'><button data-a='contexto'>📋 Contexto: por qué</button><button class='piloto-b' data-a='piloto'>🧭 Modo Piloto</button></div>") + decision(f) + riesgo(f) + recomendacion(f) +
       "<details class='desp'><summary>Ver variables</summary>" + tablaVars(f) + "</details>" +
       "<div class='acciones'><button class='p" + (!AP && (f.decision || {}).sentido === "sube" ? " sug" : "") + "' data-a='comprar'>" + (AP ? "Participar (virtual)" : "Comprar") + "</button>" +
         (AP ? "" : "<button class='vend" + ((f.decision || {}).sentido === "baja" ? " sug" : "") + "' data-a='vender'>Vender</button>") + "<button data-a='observar'>Observar</button><button data-a='ver'>Abrir y conversar</button></div>";
@@ -335,6 +350,7 @@
   }
   function accion(a, f, extra) {
     if (a === "ver") return abrir(f.id);
+    if (a === "contexto" || a === "piloto") { estado.abrirEn = a; return abrir(f.id); }
     if (a === "comprar") return comprar(f);
     if (a === "vender") return extra != null ? vender(extra, f) : venderNuevo(f);
     if (a === "notif") return notificar(f, extra);
@@ -767,11 +783,11 @@
       var botones = "<button class='p" + (!AP && (f.decision || {}).sentido === "sube" ? " sug" : "") + "' data-a='comprar'>" + (AP ? "Participar (virtual)" : "Comprar (virtual)") + "</button>" +
         (!AP ? "<button class='vend" + ((f.decision || {}).sentido === "baja" ? " sug" : "") + "' data-a='vender'>" + (enW.length ? "Vender lo que tengo (virtual)" : "Vender (virtual)") + "</button>" : "") +
         (f.observado ? "<button data-a='dejar_de_observar'>Dejar de observar</button>" : "<button data-a='observar'>Observar</button>") +
-        "<button data-a='profundizar'>Profundizar</button>";
+        "<button data-a='profundizar'>Profundizar</button>" + (AP ? "" : "<button class='piloto-b' data-a='irpiloto'>🧭 Modo Piloto</button>");
       var notif = "<label class='switch'><input type='checkbox' id='swNotif'" + (f.notificar ? " checked" : "") + "> <span>🔔 Notificarme cuando " + (AP ? "QTE resuelva este partido" : "pueda subir o bajar") + "</span></label>";
       b.innerHTML = "<button class='cerrar' id='cerrar'>Cerrar</button><h2>" + titulo + "</h2><div>" + chips(f) + "</div>" +
         "<div class='ctxpil'>" + contexto(f) + (AP ? "" : "<details class='contexto piloto' id='piloto'><summary>🧭 Modo Piloto · plan de acción conmigo <span class='nota'>(tocá para desplegar)</span></summary><div id='pilcuerpo'><p class='nota'>Cargando…</p></div></details>") + "</div>" +
-        "<div class='dos'><div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f, 190)) + decision(f) + riesgo(f) + recomendacion(f) +
+        "<div class='dos'><div>" + (AP ? barrasApuesta(f) : grafico(f.grafico, f, 190) + planCorto(f)) + decision(f) + riesgo(f) + recomendacion(f) +
         "<div class='acciones'>" + botones + "</div>" + notif +
         "<details class='desp' open><summary>Variables D · M · T</summary>" + tablaVars(f) + "</details>" +
         "<details class='desp'><summary>Fundamentos y acontecimientos</summary>" + (fund || "") + (ev ? "<ul class='ev'>" + ev + "</ul>" : "<p class='nota'>Sin acontecimientos fechados en la ventana.</p>") + "</details>" +
@@ -786,12 +802,18 @@
       if (!(f.conversacion || []).length) burbuja("Hola. Soy QTE. Te respondo con lo que mi motor calculó para este caso. Preguntame lo que quieras.", "qte");
       b.querySelectorAll(".preg button").forEach(function (x) { x.addEventListener("click", function () { preguntar(x.textContent); }); });
       $("#fchat").addEventListener("submit", function (e) { e.preventDefault(); var q = $("#ichat").value.trim(); if (q) { preguntar(q); $("#ichat").value = ""; } });
-      b.querySelectorAll(".acciones button").forEach(function (x) { x.addEventListener("click", function () { accion(x.getAttribute("data-a"), f, x.getAttribute("data-a") === "vender" ? enW[0] : undefined); }); });
+      b.querySelectorAll(".acciones button").forEach(function (x) { if (x.getAttribute("data-a") === "irpiloto") return x.addEventListener("click", function () { irSeccion("piloto", f); }); x.addEventListener("click", function () { accion(x.getAttribute("data-a"), f, x.getAttribute("data-a") === "vender" ? enW[0] : undefined); }); });
       $("#swNotif").addEventListener("change", function (e) { notificar(f, e.target.checked); });
       if (!AP) $("#piloto").addEventListener("toggle", function (e) { if (e.target.open) pilotoCargar(f); });
       $("#cerrar").addEventListener("click", function () { m.classList.remove("on"); });
       m.classList.add("on"); chat.scrollTop = chat.scrollHeight;
+      if (estado.abrirEn) { irSeccion(estado.abrirEn, f); estado.abrirEn = null; }
     }).catch(function (e) { toast("Error: " + e.message); });
+  }
+  function irSeccion(cual, f) {
+    var d = cual === "piloto" ? $("#piloto") : document.querySelector("#modal details.contexto:not(.piloto)");
+    if (!d) return; d.open = true; if (cual === "piloto") pilotoCargar(f);
+    setTimeout(function () { d.scrollIntoView({behavior: "smooth", block: "start"}); }, 60);
   }
   var EST_P = {esperando_compra: "⏳ Esperando tu precio de compra", comprado: "📈 Comprado · esperando tu precio de venta", cerrado: "✅ Cerrado", cancelado: "✖ Cancelado", reemplazado: "↺ Reemplazado"};
   function pilotoCargar(f) {
