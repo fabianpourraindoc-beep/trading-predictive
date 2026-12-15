@@ -182,3 +182,6 @@ body.modo-real header.top{box-shadow:inset 0 -4px 0 #ef4444}
 .pl-rev.real{border:2px solid #ef4444;background:#fff5f5}
 .pl-conf{border:2px dashed #ef4444;padding:.6rem;border-radius:8px}
 .pl-id th{width:16%}
+.pl-pasos{margin:.3rem 0 .6rem 1.2rem;font-size:.88rem}.pl-pasos li{margin:.15rem 0}
+.pl-link{display:inline-block;margin-right:.6rem;font-weight:600}
+.pl-tit{border-left:4px solid #ef4444}

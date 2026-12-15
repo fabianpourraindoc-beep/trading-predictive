@@ -21,6 +21,10 @@
     sin_cotizacion_en_vivo_use_orden_limitada: "El intermediario no dio cotización en vivo: en inversión real usá una orden limitada.",
     posible_orden_duplicada: "Ya enviaste una orden igual hace menos de 2 minutos. Si querés repetirla, marcá «Sí, repetir».",
     falta_confirmacion_expresa: "Escribí exactamente la frase de confirmación.", iol_no_admite_stop_ni_objetivo_use_modo_piloto: "IOL no acepta stop loss ni take profit por API: usá el Modo Piloto para que te avise.",
+    contrasena_minimo_12: "La contraseña debe tener al menos 12 caracteres.", contrasena_letras_y_numeros: "La contraseña debe combinar letras y números.",
+    contrasena_contiene_usuario: "La contraseña no puede contener el usuario.", usuario_invalido: "Usuario: 4 a 32 caracteres en minúscula (letras, números, punto, guion).",
+    usuario_existente: "Ese usuario ya existe: elegí otro.", las_contrasenas_no_coinciden: "Las dos contraseñas no coinciden.",
+    la_modalidad_cambio_volve_a_armar_la_orden: "La modalidad cambió mientras armabas la orden: volvé a armarla.",
     gateway_debe_ser_https: "La dirección del gateway de IBKR debe empezar con https://.", cuenta_invalida: "Elegí la cuenta AR o US.", moneda_invalida: "Moneda no válida."};
   function err(e) { var m = String(e.message || e); if (/^supera_el_tope/.test(m)) return "La orden supera el tope por orden configurado para inversión real (" + m.split("_").slice(-2).join(" ") + ")."; return ERR[m] || m; }
   var ESTADO = {disponible: "✔ disponible", disponible_con_claves: "✔ con tus claves", disponible_con_credenciales: "✔ con tu usuario de IOL",
@@ -33,7 +37,7 @@
   var badge = document.createElement("button"); badge.type = "button"; badge.id = "plModo"; badge.className = "pl-badge"; badge.textContent = "…";
   var ref = $("#avisadoBtn") || $("#campana");
   if (ref && ref.parentNode) { ref.parentNode.insertBefore(bt, ref.nextSibling); bt.parentNode.insertBefore(badge, bt.nextSibling); }
-  bt.addEventListener("click", function () { abrir("resumen"); });
+  bt.addEventListener("click", function () { abrir("vinc"); });
   badge.addEventListener("click", function () { abrir("resumen"); });
 
   function marcar() {
@@ -73,7 +77,7 @@
         return "<tr><th>" + f[1] + "</th>" + Object.keys(M).map(function (k) { return "<td>" + esc(M[k][f[0]]) + "</td>"; }).join("") + "</tr>"; }).join("") +
       "<tr><th>Contabilidad</th><td colspan='3'>Independiente por wallet y conciliada con el intermediario</td></tr><tr><th>Modo Piloto y AVISADO</th><td colspan='3'>Sí, en las tres</td></tr></table></details>" +
       "<p class='nota'>" + esc(est.nota) + "</p>" +
-      "<nav class='av-tabs'>" + [["resumen", "📊 Consolidado"], ["cuentas", "🔗 Conectar / desconectar"], ["detalle", "📒 Wallet y contabilidad"], ["ordenes", "🧾 Mis órdenes"]].map(function (t) {
+      "<nav class='av-tabs'>" + [["vinc", "🔐 Vinculaciones"], ["resumen", "📊 Consolidado"], ["cuentas", "🔗 Conectar / desconectar"], ["detalle", "📒 Wallet y contabilidad"], ["ordenes", "🧾 Mis órdenes"]].map(function (t) {
         return "<button data-t='" + t[0] + "'" + (vista === t[0] ? " class='on'" : "") + ">" + t[1] + "</button>"; }).join("") + "</nav><div id='plCuerpo'><p class='nota'>Cargando…</p></div>" +
       "<div class='acciones av-acc'><button id='plConc'>🔄 Conciliar con los intermediarios</button><button id='plCerrar'>Cerrar</button></div><p id='plMsg' class='nota'></p>";
     var d = modal(h, "plDlg");
@@ -88,7 +92,7 @@
       Q.api("plataformas/conciliar", {}).then(function (r) {
         msg("plMsg", "Conciliación: " + r.revisadas + " órdenes actualizadas · " + (r.libros || []).map(function (l) { return "wallet " + l.plataforma + ": " + l.estado + (l.diferencias && l.diferencias.length ? " (" + l.diferencias.length + " diferencias asentadas)" : ""); }).join(" · "));
         if (vista !== "cuentas") pintar(); }).catch(function (e) { msg("plMsg", err(e), true); }); });
-    if (vista === "resumen") resumen(); else if (vista === "cuentas") cuentas(); else if (vista === "detalle") detalle(sel || (pref || c[0] || {}).n); else ordenes();
+    if (vista === "vinc") vinculaciones(); else if (vista === "resumen") resumen(); else if (vista === "cuentas") cuentas(); else if (vista === "detalle") detalle(sel || (pref || c[0] || {}).n); else ordenes();
   }
 
   function tablaPos(pos, n, mon) {
@@ -175,6 +179,77 @@
     $("#plCuerpo").querySelectorAll("[data-ver]").forEach(function (b) { b.addEventListener("click", function () { sel = +b.getAttribute("data-ver"); vista = "detalle"; pintar(); }); });
   }
 
+  /* ---------------------------------------------------------------- pantalla única de vinculaciones */
+  function vinculaciones() {
+    $("#plCuerpo").innerHTML = "<p class='nota'>Consultando cada intermediario…</p>";
+    Q.api("plataformas/vinculaciones").then(function (r) {
+      var hab = r.habilitacion || {};
+      var h = "<section class='pl-card pl-tit'><h4>👤 Tu cuenta personal de QTE</h4>" + (r.titular_real
+          ? "<p class='bien'>✔ Estás en tu cuenta personal <b>" + esc(r.titular) + "</b>, habilitada para inversión real. Cada orden real te pedirá confirmación y contraseña.</p>"
+          : "<p>Estás en <b>" + esc(r.titular) + "</b>" + (/^(admin1|admin|demo|prueba)$/.test(r.titular) ? " (cuenta compartida de demostración: nunca opera dinero real)" : "") +
+            ". Para operar tu propio capital creá tu cuenta personal con el <b>código de habilitación</b> de un solo uso que se genera en el servidor " +
+            "(vence en 48 h). La contraseña la elegís vos y nadie más la conoce.</p>" +
+            (hab.bloqueado ? "<p class='mal'>La habilitación está bloqueada por intentos fallidos: hace falta un código nuevo.</p>" : !hab.codigo_vigente ? "<p class='nota'>⏳ No hay un código vigente en el servidor.</p>" : "") +
+            "<form id='tiF' class='av-form'><div class='av-fila'><label>Código de habilitación <input id='tiCod' autocomplete='off' maxlength='24' placeholder='XXXX-XXXX-XXXX-XXXX'></label>" +
+            "<label>Usuario nuevo <input id='tiUsr' autocomplete='username' maxlength='32'></label></div><div class='av-fila'><label>Contraseña (12+, letras y números) " +
+            "<input id='tiPw' type='password' autocomplete='new-password' maxlength='200'></label><label>Repetir contraseña <input id='tiPw2' type='password' autocomplete='new-password' maxlength='200'></label></div>" +
+            "<button class='p'>Crear mi cuenta personal</button></form>") + "</section>" +
+        "<section class='pl-card'><h4>🌐 Conectividad real con los intermediarios</h4><p class='nota'>Llamadas externas auténticas, sin tu cuenta: demuestran que QTE llega a cada servicio real.</p>" +
+        "<button id='plProbar'>Probar ahora</button><div id='plConect'></div></section>" +
+        r.intermediarios.map(function (x) {
+          var ents = x.entornos.filter(function (e) { return e !== "real" || r.titular_real; });
+          var con = x.conexiones.length ? "<table class='comp'><tr><th>Wallet</th><th>Modalidad</th><th>Estado</th><th>Última sincronización</th><th>Saldo</th><th>Posiciones</th><th>Permisos</th></tr>" +
+            x.conexiones.map(function (c) { var pm = c.permisos || {};
+              return "<tr><td><b>" + esc(c.alias) + "</b><div class='nota'>" + esc(c.pista || "") + "</div></td><td>" + ICONO[c.entorno] + " " + esc(c.modalidad) + "</td><td>" +
+                (c.estado === "conectada" ? "<span class='bien'>✔ conectada</span>" + (c.datos_fijos ? " <span class='chip sub'>datos fijos</span>" : "") : "<span class='mal'>✖ " + esc(c.error || "error") + "</span>") +
+                "</td><td>" + fecha(c.ultima_sincronizacion) + "</td><td>" + (c.saldo != null ? num(c.saldo, 2) + " " + esc(c.moneda) + (c.poder_compra != null ? "<div class='nota'>poder de compra " + num(c.poder_compra, 2) + "</div>" : "") : "—") +
+                "</td><td>" + (c.posiciones != null ? c.posiciones : "—") + "</td><td class='nota'>" + (c.permisos ? "consultar ✔<br>operar: " + esc(String(pm.operar)) + "<br>retiros: " + esc(String(pm.retiros)) : "—") + "</td></tr>"; }).join("") + "</table>"
+            : "<p class='vacio'>Sin conexiones.</p>";
+          var form = x.credenciales.length || x.proveedor === "coinbase" ? (ents.length ? "<form class='av-form vcF' data-p='" + x.proveedor + "'><fieldset><legend>Vincular " + esc(x.nombre) + "</legend><div class='av-fila'><label>Modalidad <select data-c='modalidad'>" +
+              ents.map(function (e) { return "<option value='" + e + "'" + (e === r.modalidad.clave ? " selected" : "") + ">" + ICONO[e] + " " + esc(est.modalidades[e].nombre) + "</option>"; }).join("") + "</select></label>" +
+              "<label>Nombre <input data-c='alias' maxlength='40'></label></div><div class='av-fila'>" + campos(x.proveedor, x.credenciales) + "</div><button class='p'>🔗 Vincular y verificar</button></fieldset></form>"
+            : "<p class='nota'>🔒 Disponible solo en Inversión real: primero creá tu cuenta personal.</p>") : "";
+          return "<section class='pl-card'><h4>" + esc(x.nombre) + " <small class='nota'>" + x.entornos.map(function (e) { return ICONO[e] + " " + esc(est.modalidades[e].nombre); }).join(" · ") +
+            " · " + (ESTADO[x.estado_catalogo] || esc(x.estado_catalogo)) + "</small></h4><p>" + (x.abrir ? "<a class='pl-link' href='" + esc(x.abrir) + "' target='_blank' rel='noopener'>➜ Abrir cuenta</a> " : "") +
+            (x.api ? "<a class='pl-link' href='" + esc(x.api) + "' target='_blank' rel='noopener'>📘 Documentación de la API</a>" : "") + " <span class='nota'>Comisión: " + esc(x.comision) + "</span></p>" +
+            "<ol class='pl-pasos'>" + x.pasos.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>" + con + form + "</section>"; }).join("");
+      $("#plCuerpo").innerHTML = h;
+      if ($("#tiF")) $("#tiF").addEventListener("submit", function (e) {
+        e.preventDefault(); msg("plMsg", "Creando tu cuenta personal…");
+        Q.api("titular/registrar", {codigo: $("#tiCod").value, usuario: $("#tiUsr").value, contrasena: $("#tiPw").value, contrasena2: $("#tiPw2").value})
+          .then(function (x) { msg("plMsg", "✔ " + x.nota + " Usuario: " + x.usuario); $("#tiF").reset(); })
+          .catch(function (er) { msg("plMsg", err(er), true); $("#tiPw").value = ""; $("#tiPw2").value = ""; });
+      });
+      $("#plProbar").addEventListener("click", function () {
+        $("#plConect").innerHTML = "<p class='nota'>Consultando los servicios reales…</p>";
+        Q.api("plataformas/conectividad", {}).then(function (c) {
+          var R = c.resultados;
+          $("#plConect").innerHTML = "<table class='comp'><tr><th>Servicio</th><th>Respuesta</th><th>Resultado</th></tr>" + Object.keys(R).map(function (k) { var x = R[k];
+            return "<tr><td><b>" + esc(k) + "</b><div class='nota'>" + esc(x.url || "") + "</div></td><td>" + (x.http ? "HTTP " + x.http + (x.ms != null ? " · " + x.ms + " ms" : "") : "—") + "</td><td class='" +
+              (x.ok ? "bien" : x.ok === false ? "mal" : "nota") + "'>" + (x.ok ? "✔ " : x.ok === false ? "✖ " : "") + esc(x.detalle || (x.ok === false ? "no responde como se espera" : "")) + "</td></tr>"; }).join("") +
+            "</table><p class='nota'>" + esc(c.tipo) + " · " + fecha(c.ts) + "</p>";
+        }).catch(function (e) { $("#plConect").innerHTML = "<p class='mal'>" + esc(err(e)) + "</p>"; });
+      });
+      $("#plCuerpo").querySelectorAll(".vcF").forEach(function (f) { f.addEventListener("submit", function (e) {
+        e.preventDefault(); var b = {proveedor: f.getAttribute("data-p")};
+        f.querySelectorAll("[data-c]").forEach(function (i) { b[i.getAttribute("data-c")] = i.type === "checkbox" ? i.checked : i.value.trim ? i.value.trim() : i.value; });
+        if (b.modalidad === "real" && !window.confirm("Vas a vincular una cuenta de DINERO REAL. QTE solo consultará y enviará las órdenes que confirmes una por una. ¿Continuar?")) return;
+        msg("plMsg", "Verificando con " + b.proveedor + "…");
+        Q.api("plataformas/conectar", b).then(function () { return cargar(); }).then(function () { pintar(); msg("plMsg", "✔ Vinculada y verificada con el intermediario."); })
+          .catch(function (er) { msg("plMsg", "No se vinculó: " + err(er), true); f.querySelectorAll("input[type=password]").forEach(function (i) { i.value = ""; }); });
+      }); });
+    }).catch(function (e) { $("#plCuerpo").innerHTML = "<p class='mal'>" + esc(err(e)) + "</p>"; });
+  }
+  function campos(k, lista) {
+    return lista.map(function (f) {
+      if (f === "cuenta" && k === "iol") return "<label>Cuenta <select data-c='cuenta'><option value='AR'>Argentina (ARS)</option><option value='US'>EE. UU. (USD)</option></select></label>";
+      if (f === "cuenta") return "<label>Número de cuenta IBKR <input data-c='cuenta' maxlength='30' placeholder='U1234567'></label>";
+      if (f === "moneda") return "<label>Moneda de la wallet <select data-c='moneda'><option>USD</option><option>ARS</option><option>USDT</option></select></label>";
+      var c = CAMPOS[f] || [f, "text"];
+      return "<label>" + esc(c[0]) + " <input data-c='" + f + "' type='" + c[1] + "' autocomplete='off' maxlength='200'></label>"; }).join("") +
+      (k === "ibkr" ? "<label class='av-chk'><input type='checkbox' data-c='certificado_propio'> El gateway usa su certificado autofirmado</label>" : "");
+  }
+
   var TIPO = {apertura: "Apertura", deposito: "Depósito", retiro: "Retiro registrado", compra: "Compra", venta: "Venta", comision: "Comisión", resultado: "Resultado realizado",
     cancelacion: "Cancelación", dividendo: "Dividendo", otro: "Otro", ajuste_conciliacion: "Ajuste de conciliación"};
   function detalle(n) {
@@ -229,29 +304,42 @@
   function orden(f, lado, plataforma) {
     cargar().then(function () {
       var c = est.conexiones, pref = plataforma || (c.filter(function (x) { return x.preferida; })[0] || c[0] || {}).n;
-      if (!c.length) { abrir("cuentas"); Q.toast("Conectá primero una wallet en " + est.modalidad.nombre + "."); return; }
+      if (!c.length) { abrir("vinc"); Q.toast("No tenés wallets en " + est.modalidad.nombre + ": vinculá un intermediario o cambiá de modalidad."); return; }
       var L = f.decision || {}, pil = f.piloto_sugerido || {};
       var mon = function () { var x = c.filter(function (y) { return y.n === +($("#orPl") || {}).value; })[0]; return x ? x.moneda : "USD"; };
       var h = franja() + "<h3>" + (lado === "compra" ? "🟢 COMPRAR" : "🔴 VENDER") + " — " + esc(f.simbolo) + " <small class='nota'>" + esc(f.nombre || "") + "</small></h3>" +
         "<p class='nota'>Último cierre del motor: <b>" + num(f.precio, 4) + " " + esc(f.moneda || "") + "</b> al " + esc(f.fecha_datos) + ". En paper y real, la revisión usa la cotización del intermediario.</p>" +
-        "<form id='orF' class='av-form'><fieldset><legend>Orden</legend><div class='av-fila'><label>Wallet <select id='orPl'>" + c.map(function (x) {
+        "<form id='orF' class='av-form'><fieldset><legend>Orden</legend><div class='av-fila'><label>Modalidad <select id='orMod'>" + Object.keys(est.modalidades).map(function (k) {
+          var bloq = k === "real" && !est.titular_real; return "<option value='" + k + "'" + (k === est.modo ? " selected" : "") + (bloq ? " disabled" : "") + ">" + ICONO[k] + " " + esc(est.modalidades[k].nombre) + (bloq ? " 🔒" : "") + "</option>"; }).join("") +
+        "</select></label></div><div class='av-fila'><label>Intermediario y wallet <select id='orPl'>" + c.map(function (x) {
           return "<option value='" + x.n + "'" + (x.n === pref ? " selected" : "") + ">" + esc(x.alias) + " · " + esc(x.nombre) + " · " + esc(x.moneda) + "</option>"; }).join("") + "</select></label>" +
         "<label>Tipo de orden <select id='orTipo'><option value='mercado'>De mercado</option><option value='limite'" + ((lado === "compra" && L.sentido === "baja") || est.modo === "real" ? " selected" : "") + ">Limitada</option></select></label></div>" +
-        "<div class='av-fila'>" + (lado === "compra" ? "<label>Capital (<span id='orMon'>USD</span>) <input id='orCap' type='number' min='1' step='1' value='1000'></label>" :
+        "<div class='av-fila'>" + (lado === "compra" ? "<label>Comprar por <select id='orPor'><option value='capital'>Monto</option><option value='cantidad'>Cantidad</option></select></label>" +
+          "<label id='orCapL'>Monto (<span id='orMon'>USD</span>) <input id='orCap' type='number' min='1' step='1' value='1000'></label><label id='orCantL'>Cantidad <input id='orCantC' type='number' min='0' step='any'></label>" :
           "<label>Vender <select id='orPct'><option value='100'>Todo (venta total)</option><option value='50'>La mitad</option><option value='25'>Un cuarto</option><option value=''>Una cantidad…</option></select></label><label>Cantidad <input id='orCant' type='number' min='0' step='any' placeholder='opcional'></label>") +
         "<label id='orLimL'>" + (lado === "compra" ? "Precio máximo" : "Precio mínimo") + " <input id='orLim' type='number' step='any' value='" + (lado === "compra" && pil.precio_compra ? pil.precio_compra : f.precio) + "'></label></div>" +
         (lado === "compra" ? "<div class='av-fila'><label>Stop loss <input id='orSL' type='number' step='any' placeholder='opcional'" + (pil.stop ? " value='" + pil.stop + "'" : "") + "></label>" +
           "<label>Take profit <input id='orTP' type='number' step='any' placeholder='opcional'" + (pil.precio_venta ? " value='" + pil.precio_venta + "'" : "") + "></label></div>" +
           "<label class='av-chk'><input type='checkbox' id='orPil' checked> 🧭 Activar Modo Piloto para esta compra (te aviso cuando llegue al objetivo o al stop)</label>" : "") +
-        "</fieldset></form><div class='acciones'><button class='p' id='orRev'>Revisar orden</button><button id='orCer'>Cancelar</button></div><div id='orRevision'></div><p id='orMsg' class='nota'></p>";
+        "<p class='nota' id='orCom'></p></fieldset></form><div class='acciones'><button class='p' id='orRev'>Revisar orden</button><button id='orCer'>Cancelar</button></div><div id='orRevision'></div><p id='orMsg' class='nota'></p>";
       var d = modal(h, "orDlg");
-      function tipo() { $("#orLimL").style.display = $("#orTipo").value === "limite" ? "" : "none"; if ($("#orMon")) $("#orMon").textContent = mon(); }
-      $("#orTipo").addEventListener("change", tipo); $("#orPl").addEventListener("change", tipo); tipo();
+      function tipo() {
+        $("#orLimL").style.display = $("#orTipo").value === "limite" ? "" : "none"; if ($("#orMon")) $("#orMon").textContent = mon();
+        if ($("#orPor")) { var q = $("#orPor").value === "cantidad"; $("#orCapL").style.display = q ? "none" : ""; $("#orCantL").style.display = q ? "" : "none"; }
+        var x = c.filter(function (y) { return y.n === +$("#orPl").value; })[0];
+        $("#orCom").textContent = x ? "Comisión de " + x.nombre + ": " + est.catalogo[x.proveedor].comision + ". El importe exacto estimado aparece en la revisión." : "";
+      }
+      $("#orTipo").addEventListener("change", tipo); $("#orPl").addEventListener("change", tipo); if ($("#orPor")) $("#orPor").addEventListener("change", tipo); tipo();
+      $("#orMod").addEventListener("change", function () {
+        var k = $("#orMod").value;
+        if (k === "real" && !window.confirm("Pasar a INVERSIÓN REAL: la orden usará dinero real de tu cuenta personal. ¿Continuar?")) { $("#orMod").value = est.modo; return; }
+        Q.api("plataformas/modo", {modo: k}).then(function () { d.remove(); orden(f, lado); }).catch(function (e) { msg("orMsg", err(e), true); $("#orMod").value = est.modo; });
+      });
       $("#orCer").addEventListener("click", function () { d.remove(); });
       $("#orRev").addEventListener("click", function () {
-        var b = {id: f.id, plataforma: +$("#orPl").value, lado: lado, tipo: $("#orTipo").value};
+        var b = {id: f.id, plataforma: +$("#orPl").value, lado: lado, tipo: $("#orTipo").value, modalidad: est.modo};
         if ($("#orTipo").value === "limite") b.precio_limite = $("#orLim").value;
-        if (lado === "compra") { b.capital = $("#orCap").value; b.stop_loss = $("#orSL").value; b.take_profit = $("#orTP").value; b.piloto = $("#orPil").checked; }
+        if (lado === "compra") { if ($("#orPor").value === "cantidad") b.cantidad = $("#orCantC").value; else b.capital = $("#orCap").value; b.stop_loss = $("#orSL").value; b.take_profit = $("#orTP").value; b.piloto = $("#orPil").checked; }
         else { if ($("#orCant").value) b.cantidad = $("#orCant").value; else b.porcentaje = $("#orPct").value || 100; }
         msg("orMsg", "Preparando la revisión…");
         Q.api("orden/revisar", b).then(function (r) { revision(r, d); msg("orMsg", ""); }).catch(function (e) { msg("orMsg", err(e), true); });
