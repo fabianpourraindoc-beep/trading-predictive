@@ -1,0 +1,17 @@
+{
+ "schema":"qte.v126/1","product":"trading","mode":"review","archiveOnly":true,
+ "checked":"2026-12-18","eligibleForPerformance":false,"calendar":"America/New_York","unit":"cierre diario a cierre diario",
+ "facts":[
+  {"id":"empleo/2020-05-08","date":"2020-05-08","known":"2020-05-08","source":"https://www.bls.gov/news.release/archives/empsit_05082020.htm","tags":["empleo"],"document":{"title":"Abril · suspensiones temporales","text":"18,1 millones de desocupados informaron suspensión temporal. Una reapertura podría permitir reincorporaciones, sin garantía de recuperación.","precision":"day","vote":0}},
+  {"id":"BeigeBook/2020-05-27","date":"2020-05-27","known":"2020-05-28","source":"https://www.federalreserve.gov/monetarypolicy/beigebook202005.htm","tags":["empleo","reapertura"],"document":{"title":"Reincorporaciones limitadas y cierres persistentes","text":"Los contactos regionales describían llamados para volver a trabajar, demanda desigual y dificultades de reapertura. Evidencia cualitativa, no una medición de las nóminas de mayo.","precision":"day","vote":0}},
+  {"id":"empleo/2020-06-05","date":"2020-06-05","known":"2020-06-05","source":"https://www.bls.gov/news.release/archives/empsit_06052020.htm","tags":["empleo"],"document":{"title":"Mayo · reapertura parcial y aumento de nóminas","text":"La encuesta de establecimientos registró 2,5 millones de empleos netos adicionales, aproximadamente 1,4 millones en servicios de comidas y bebidas. La encuesta de hogares registró 2,7 millones menos de personas en suspensión temporal y 295 mil pérdidas permanentes adicionales. No sumar ambas encuestas.","knownAt":"2020-06-05T08:30:00-04:00","precision":"minute","vote":0}},
+  {"id":"agenda/empleo/2020-06-05","date":"2020-06-05","known":"2020-05-08","source":"https://www.bls.gov/news.release/archives/empsit_05082020.htm","tags":["agenda"],"document":{"title":"Anuncio de publicación de empleo de mayo","vote":0},"scheduledAt":"2020-06-05T08:30:00-04:00"},
+  {"id":"agenda/empleo/2020-07-02","date":"2020-07-02","known":"2020-06-05","source":"https://www.bls.gov/news.release/archives/empsit_06052020.htm","tags":["agenda"],"document":{"title":"Anuncio de publicación de empleo de junio","vote":0},"scheduledAt":"2020-07-02T08:30:00-04:00"}
+ ],
+ "past":[{"id":"SPY@2020-06-05","assets":["SPY","GLD","TLT"],"anchor":"SPY","start":"2020-06-05","due":null,
+ "links":[{"id":"empleo/2020-05-08","role":"before"},{"id":"BeigeBook/2020-05-27","role":"before"},{"id":"empleo/2020-06-05","role":"trigger"}],
+ "mechanism":"Hipótesis de reincorporación tras cierres y reapertura parcial. El dato sectorial es componente del informe. La reacción diaria del mercado no prueba causalidad.",
+ "rivals":["Retorno general al riesgo","Cambios de expectativas de política monetaria"],"missing":["Consenso previo verificable","Barras intradía y hora de recepción","Controles independientes"]}],
+ "present":[],
+ "future":[{"id":"BLS-JUN-20-SPY","asset":"SPY","date":"2020-06-05","cut":"2020-05-08","fact":"agenda/empleo/2020-06-05","archiveOnly":true},{"id":"BLS-JUL-20-SPY","asset":"SPY","date":"2020-07-02","cut":"2020-06-05","fact":"agenda/empleo/2020-07-02","archiveOnly":true}]
+}
