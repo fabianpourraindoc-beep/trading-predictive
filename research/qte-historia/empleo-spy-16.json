@@ -1,0 +1,486 @@
+{
+  "schema": "qte.v126/1",
+  "product": "trading",
+  "mode": "review",
+  "archiveOnly": true,
+  "checked": "2026-12-20",
+  "eligibleForPerformance": false,
+  "calendar": "America/New_York",
+  "unit": "cierre diario a cierre diario",
+  "facts": [
+    {
+      "id": "IPC/2022-09-13",
+      "date": "2022-09-13",
+      "known": "2022-09-13",
+      "source": "https://www.bls.gov/news.release/archives/cpi_09132022.htm",
+      "tags": [
+        "inflacion"
+      ],
+      "document": {
+        "title": "IPC de agosto",
+        "text": "Vivienda, alimentos y atención médica presionaron al alza pese al abaratamiento de la gasolina.",
+        "knownAt": "2022-09-13T08:30:00-04:00",
+        "precision": "minute",
+        "vote": 0
+      }
+    },
+    {
+      "id": "Fed/2022-09-21",
+      "date": "2022-09-21",
+      "known": "2022-09-21",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20220921a.htm",
+      "tags": [
+        "tasas"
+      ],
+      "document": {
+        "title": "Endurecimiento monetario",
+        "text": "El comité citó inflación elevada y un mercado laboral sólido. Subió el rango a 3–3,25 % y anticipó posibles aumentos adicionales.",
+        "knownAt": "2022-09-21T14:00:00-04:00",
+        "precision": "minute",
+        "vote": 0
+      }
+    },
+    {
+      "id": "JOLTS/2022-10-04",
+      "date": "2022-10-04",
+      "known": "2022-10-04",
+      "source": "https://www.bls.gov/news.release/archives/jolts_10042022.htm",
+      "tags": [
+        "vacantes"
+      ],
+      "document": {
+        "title": "Vacantes de agosto",
+        "text": "Las vacantes cayeron 1,1 millones a 10,1 millones. Es una señal divergente de demanda laboral de otro mes, no una medición de contrataciones en septiembre.",
+        "knownAt": "2022-10-04T10:00:00-04:00",
+        "precision": "minute",
+        "vote": 0
+      }
+    },
+    {
+      "id": "empleo/2022-10-07",
+      "date": "2022-10-07",
+      "known": "2022-10-07",
+      "source": "https://www.bls.gov/news.release/archives/empsit_10072022.htm",
+      "tags": [
+        "empleo"
+      ],
+      "document": {
+        "title": "Composición de septiembre",
+        "text": "Nóminas +263 mil. Ocio y hospitalidad +83 mil, incluyendo comidas y bebidas +60 mil. Salud +60 mil, servicios profesionales y empresariales +46 mil. Desempleo 3,5 % en otra encuesta. Los componentes comparten publicación y no se suman como votos.",
+        "knownAt": "2022-10-07T08:30:00-04:00",
+        "precision": "minute",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/empleo/2022-11-04",
+      "date": "2022-11-04",
+      "known": "2022-10-07",
+      "source": "https://www.bls.gov/news.release/archives/empsit_10072022.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY"
+      ],
+      "document": {
+        "title": "Publicación programada del empleo de octubre",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/FOMC/2027-01-26",
+      "date": "2027-01-26",
+      "known": "2026-11-12",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "document": {
+        "title": "Inicio tentativo de reunión de dos días. Sin decisión ni valor.",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/FOMC/2027-03-16",
+      "date": "2027-03-16",
+      "known": "2026-11-12",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "document": {
+        "title": "Inicio tentativo de reunión de dos días. Sin decisión ni valor.",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/FOMC/2027-04-27",
+      "date": "2027-04-27",
+      "known": "2026-11-12",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "document": {
+        "title": "Inicio tentativo de reunión de dos días. Sin decisión ni valor.",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/FOMC/2027-06-08",
+      "date": "2027-06-08",
+      "known": "2026-11-12",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "document": {
+        "title": "Inicio tentativo de reunión de dos días. Sin decisión ni valor.",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/FOMC/2027-07-27",
+      "date": "2027-07-27",
+      "known": "2026-11-12",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "document": {
+        "title": "Inicio tentativo de reunión de dos días. Sin decisión ni valor.",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/FOMC/2027-09-14",
+      "date": "2027-09-14",
+      "known": "2026-11-12",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "document": {
+        "title": "Inicio tentativo de reunión de dos días. Sin decisión ni valor.",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/FOMC/2027-10-26",
+      "date": "2027-10-26",
+      "known": "2026-11-12",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "document": {
+        "title": "Inicio tentativo de reunión de dos días. Sin decisión ni valor.",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/FOMC/2027-11-16",
+      "date": "2027-11-16",
+      "known": "2026-11-12",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+      "tags": [
+        "agenda"
+      ],
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "document": {
+        "title": "Inicio tentativo de reunión de dos días. Sin decisión ni valor.",
+        "vote": 0
+      }
+    }
+  ],
+  "past": [
+    {
+      "id": "SPY@2022-10-07",
+      "assets": [
+        "SPY",
+        "GLD",
+        "TLT"
+      ],
+      "anchor": "SPY",
+      "start": "2022-10-07",
+      "due": null,
+      "links": [
+        {
+          "id": "IPC/2022-09-13",
+          "role": "before"
+        },
+        {
+          "id": "Fed/2022-09-21",
+          "role": "before"
+        },
+        {
+          "id": "JOLTS/2022-10-04",
+          "role": "before"
+        },
+        {
+          "id": "empleo/2022-10-07",
+          "role": "trigger"
+        }
+      ],
+      "mechanism": "Hipótesis de persistencia de tasas altas ante empleo resistente. Publicación contemporánea, atribución sin confirmar.",
+      "rivals": [
+        "Menor demanda laboral",
+        "Reacción general de mercado"
+      ],
+      "missing": [
+        "Expectativa previa",
+        "Recepción intradía",
+        "Controles comparables"
+      ]
+    }
+  ],
+  "present": [],
+  "future": [
+    {
+      "id": "agenda/empleo/2022-11-04/SPY",
+      "asset": "SPY",
+      "date": "2022-11-04",
+      "cut": "2022-10-07",
+      "fact": "agenda/empleo/2022-11-04",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-01-26/SPY",
+      "asset": "SPY",
+      "date": "2027-01-26",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-01-26",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-01-26/GLD",
+      "asset": "GLD",
+      "date": "2027-01-26",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-01-26",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-01-26/TLT",
+      "asset": "TLT",
+      "date": "2027-01-26",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-01-26",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-03-16/SPY",
+      "asset": "SPY",
+      "date": "2027-03-16",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-03-16",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-03-16/GLD",
+      "asset": "GLD",
+      "date": "2027-03-16",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-03-16",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-03-16/TLT",
+      "asset": "TLT",
+      "date": "2027-03-16",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-03-16",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-04-27/SPY",
+      "asset": "SPY",
+      "date": "2027-04-27",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-04-27",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-04-27/GLD",
+      "asset": "GLD",
+      "date": "2027-04-27",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-04-27",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-04-27/TLT",
+      "asset": "TLT",
+      "date": "2027-04-27",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-04-27",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-06-08/SPY",
+      "asset": "SPY",
+      "date": "2027-06-08",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-06-08",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-06-08/GLD",
+      "asset": "GLD",
+      "date": "2027-06-08",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-06-08",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-06-08/TLT",
+      "asset": "TLT",
+      "date": "2027-06-08",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-06-08",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-07-27/SPY",
+      "asset": "SPY",
+      "date": "2027-07-27",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-07-27",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-07-27/GLD",
+      "asset": "GLD",
+      "date": "2027-07-27",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-07-27",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-07-27/TLT",
+      "asset": "TLT",
+      "date": "2027-07-27",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-07-27",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-09-14/SPY",
+      "asset": "SPY",
+      "date": "2027-09-14",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-09-14",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-09-14/GLD",
+      "asset": "GLD",
+      "date": "2027-09-14",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-09-14",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-09-14/TLT",
+      "asset": "TLT",
+      "date": "2027-09-14",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-09-14",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-10-26/SPY",
+      "asset": "SPY",
+      "date": "2027-10-26",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-10-26",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-10-26/GLD",
+      "asset": "GLD",
+      "date": "2027-10-26",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-10-26",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-10-26/TLT",
+      "asset": "TLT",
+      "date": "2027-10-26",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-10-26",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-11-16/SPY",
+      "asset": "SPY",
+      "date": "2027-11-16",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-11-16",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-11-16/GLD",
+      "asset": "GLD",
+      "date": "2027-11-16",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-11-16",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/FOMC/2027-11-16/TLT",
+      "asset": "TLT",
+      "date": "2027-11-16",
+      "cut": "2026-11-12",
+      "fact": "agenda/FOMC/2027-11-16",
+      "archiveOnly": true
+    }
+  ],
+  "calendarRevision": {
+    "previous": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20250905a.htm",
+    "withdrawnStart": "2027-12-07",
+    "replacementStart": "2027-11-16",
+    "scope": "Solo agenda 2027 consultada en revisión. Sin hora de recepción del servicio."
+  }
+}
