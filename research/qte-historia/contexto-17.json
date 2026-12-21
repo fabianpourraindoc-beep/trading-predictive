@@ -1,0 +1,357 @@
+{
+  "schema": "qte.v126/1",
+  "product": "trading",
+  "mode": "review",
+  "archiveOnly": true,
+  "checked": "2026-12-21",
+  "eligibleForPerformance": false,
+  "calendar": "America/New_York",
+  "unit": "cierre diario a cierre diario",
+  "facts": [
+    {
+      "id": "actividad/2023-11-29",
+      "tags": [
+        "actividad"
+      ],
+      "date": "2023-11-29",
+      "known": "2023-11-29",
+      "source": "https://www.federalreserve.gov/monetarypolicy/beigebook202311.htm",
+      "document": {
+        "text": "Los informes regionales describieron menor demanda laboral en varios distritos y diferencias entre sectores.",
+        "title": "actividad 2023-11-29",
+        "vote": 0,
+        "precision": "day"
+      },
+      "evidenceGroup": "actividad/2023-11-29"
+    },
+    {
+      "id": "vacantes/2023-12-05",
+      "tags": [
+        "vacantes"
+      ],
+      "date": "2023-12-05",
+      "known": "2023-12-05",
+      "source": "https://www.bls.gov/news.release/archives/jolts_12052023.htm",
+      "document": {
+        "text": "Octubre terminó con 8,7 millones de vacantes, 617 mil menos. Es una encuesta distinta de nóminas.",
+        "title": "vacantes 2023-12-05",
+        "vote": 0,
+        "precision": "minute",
+        "knownAt": "2023-12-05T10:00:00-05:00"
+      },
+      "evidenceGroup": "vacantes/2023-12-05"
+    },
+    {
+      "id": "empleo/2023-12-08",
+      "tags": [
+        "empleo"
+      ],
+      "date": "2023-12-08",
+      "known": "2023-12-08",
+      "source": "https://www.bls.gov/news.release/archives/empsit_12082023.htm",
+      "document": {
+        "text": "En noviembre las nóminas sumaron 199 mil puestos. La vuelta de trabajadores tras la huelga automotriz contribuyó al aumento industrial. No interpretar todo el aumento como nuevas contrataciones.",
+        "title": "empleo 2023-12-08",
+        "vote": 0,
+        "precision": "minute",
+        "knownAt": "2023-12-08T08:30:00-05:00"
+      },
+      "evidenceGroup": "empleo/2023-12-08"
+    },
+    {
+      "id": "inflacion/2023-12-12",
+      "tags": [
+        "inflacion"
+      ],
+      "date": "2023-12-12",
+      "known": "2023-12-12",
+      "source": "https://www.bls.gov/news.release/archives/cpi_12122023.htm",
+      "document": {
+        "text": "Subió el componente de vivienda y la gasolina cayó un 6 % mensual.",
+        "title": "inflacion 2023-12-12",
+        "vote": 0,
+        "precision": "minute",
+        "knownAt": "2023-12-12T08:30:00-05:00"
+      },
+      "evidenceGroup": "inflacion/2023-12-12"
+    },
+    {
+      "id": "tasas/2023-12-13",
+      "tags": [
+        "tasas"
+      ],
+      "date": "2023-12-13",
+      "known": "2023-12-13",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20231213a.htm",
+      "document": {
+        "text": "La Fed mantuvo 5,25 a 5,50 % y describió una desaceleración frente al tercer trimestre.",
+        "title": "tasas 2023-12-13",
+        "vote": 0,
+        "precision": "minute",
+        "knownAt": "2023-12-13T14:00:00-05:00"
+      },
+      "evidenceGroup": "FOMC/2023-12-13"
+    },
+    {
+      "id": "proyecciones/2023-12-13",
+      "tags": [
+        "proyecciones"
+      ],
+      "date": "2023-12-13",
+      "known": "2023-12-13",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20231213.htm",
+      "document": {
+        "text": "Mediana del tipo proyectado para fin de 2024 de 5,1 % en septiembre a 4,6 % en diciembre. No es promesa ni sorpresa medida.",
+        "title": "proyecciones 2023-12-13",
+        "vote": 0,
+        "precision": "day"
+      },
+      "evidenceGroup": "FOMC/2023-12-13"
+    },
+    {
+      "id": "empleo/2026-12-04",
+      "tags": [
+        "empleo"
+      ],
+      "date": "2026-12-04",
+      "known": "2026-12-04",
+      "source": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+      "document": {
+        "text": "Nóminas de noviembre prácticamente estables con variación de −6 mil. Desempleo 4,0 % según encuesta de hogares.",
+        "title": "empleo 2026-12-04",
+        "vote": 0,
+        "precision": "minute",
+        "knownAt": "2026-12-04T08:30:00-05:00"
+      },
+      "evidenceGroup": "empleo/2026-12-04"
+    },
+    {
+      "id": "tasas/2026-12-09",
+      "tags": [
+        "tasas"
+      ],
+      "date": "2026-12-09",
+      "known": "2026-12-09",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "document": {
+        "text": "Alza de 25 pb al rango 4–4,25 %. La Fed menciona inflación elevada, inversión robusta e incertidumbre geopolítica.",
+        "title": "tasas 2026-12-09",
+        "vote": 0,
+        "precision": "minute",
+        "knownAt": "2026-12-09T14:00:00-05:00"
+      },
+      "evidenceGroup": "FOMC/2026-12-09"
+    },
+    {
+      "id": "implementacion/2026-12-10",
+      "tags": [
+        "implementacion"
+      ],
+      "date": "2026-12-10",
+      "known": "2026-12-09",
+      "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm",
+      "document": {
+        "text": "Remuneración de reservas al 4,15 % efectiva el 10 de diciembre. Misma decisión que el anuncio.",
+        "title": "implementacion 2026-12-10",
+        "vote": 0,
+        "precision": "day"
+      },
+      "evidenceGroup": "FOMC/2026-12-09"
+    },
+    {
+      "id": "inflacion/2026-12-10",
+      "tags": [
+        "inflacion"
+      ],
+      "date": "2026-12-10",
+      "known": "2026-12-10",
+      "source": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+      "document": {
+        "text": "IPC de noviembre −0,1 % mensual, energía −4,6 %, alimentos +0,5 %, vivienda +0,4 %. Publicación posterior a la Fed del día 9.",
+        "title": "inflacion 2026-12-10",
+        "vote": 0,
+        "precision": "minute",
+        "knownAt": "2026-12-10T08:30:00-05:00"
+      },
+      "evidenceGroup": "inflacion/2026-12-10"
+    },
+    {
+      "id": "agenda/empleo/2027-01-08",
+      "date": "2027-01-08",
+      "known": "2026-12-21",
+      "tags": [
+        "agenda",
+        "empleo"
+      ],
+      "source": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "assets": [
+        "TLT",
+        "GLD",
+        "SPY"
+      ],
+      "scheduledAt": "2027-01-08T08:30:00-05:00",
+      "document": {
+        "title": "Calendario consultado el 21 de diciembre. empleo",
+        "vote": 0
+      }
+    },
+    {
+      "id": "agenda/inflacion/2027-01-13",
+      "date": "2027-01-13",
+      "known": "2026-12-21",
+      "tags": [
+        "agenda",
+        "inflacion"
+      ],
+      "source": "https://www.bls.gov/schedule/2027/01_sched.htm",
+      "assets": [
+        "TLT",
+        "GLD",
+        "SPY"
+      ],
+      "scheduledAt": "2027-01-13T08:30:00-05:00",
+      "document": {
+        "title": "Calendario consultado el 21 de diciembre. inflacion",
+        "vote": 0
+      }
+    }
+  ],
+  "past": [
+    {
+      "id": "TLT@2023-12-13",
+      "assets": [
+        "TLT",
+        "GLD",
+        "SPY"
+      ],
+      "anchor": "TLT",
+      "start": "2023-12-13",
+      "due": null,
+      "links": [
+        {
+          "id": "actividad/2023-11-29",
+          "role": "before"
+        },
+        {
+          "id": "vacantes/2023-12-05",
+          "role": "before"
+        },
+        {
+          "id": "empleo/2023-12-08",
+          "role": "before"
+        },
+        {
+          "id": "inflacion/2023-12-12",
+          "role": "before"
+        },
+        {
+          "id": "tasas/2023-12-13",
+          "role": "trigger"
+        },
+        {
+          "id": "proyecciones/2023-12-13",
+          "role": "trigger"
+        }
+      ],
+      "mechanism": "Hipótesis de sensibilidad del bono largo a una senda esperada de tasas menores. Comunicado y proyecciones forman un solo paquete.",
+      "rivals": [
+        "Flujos de fin de año",
+        "Cambio de prima por plazo"
+      ],
+      "missing": [
+        "Expectativas previas",
+        "Curva intradía",
+        "Recepción del servicio",
+        "Controles"
+      ]
+    }
+  ],
+  "present": [
+    {
+      "id": "contexto17/TLT",
+      "asset": "TLT",
+      "cut": "2026-12-21",
+      "facts": [
+        "empleo/2026-12-04",
+        "tasas/2026-12-09",
+        "implementacion/2026-12-10",
+        "inflacion/2026-12-10"
+      ],
+      "documentaryOnly": true
+    },
+    {
+      "id": "contexto17/GLD",
+      "asset": "GLD",
+      "cut": "2026-12-21",
+      "facts": [
+        "empleo/2026-12-04",
+        "tasas/2026-12-09",
+        "implementacion/2026-12-10",
+        "inflacion/2026-12-10"
+      ],
+      "documentaryOnly": true
+    },
+    {
+      "id": "contexto17/SPY",
+      "asset": "SPY",
+      "cut": "2026-12-21",
+      "facts": [
+        "empleo/2026-12-04",
+        "tasas/2026-12-09",
+        "implementacion/2026-12-10",
+        "inflacion/2026-12-10"
+      ],
+      "documentaryOnly": true
+    }
+  ],
+  "future": [
+    {
+      "id": "agenda/empleo/2027-01-08/TLT",
+      "asset": "TLT",
+      "date": "2027-01-08",
+      "cut": "2026-12-21",
+      "fact": "agenda/empleo/2027-01-08",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/empleo/2027-01-08/GLD",
+      "asset": "GLD",
+      "date": "2027-01-08",
+      "cut": "2026-12-21",
+      "fact": "agenda/empleo/2027-01-08",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/empleo/2027-01-08/SPY",
+      "asset": "SPY",
+      "date": "2027-01-08",
+      "cut": "2026-12-21",
+      "fact": "agenda/empleo/2027-01-08",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/inflacion/2027-01-13/TLT",
+      "asset": "TLT",
+      "date": "2027-01-13",
+      "cut": "2026-12-21",
+      "fact": "agenda/inflacion/2027-01-13",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/inflacion/2027-01-13/GLD",
+      "asset": "GLD",
+      "date": "2027-01-13",
+      "cut": "2026-12-21",
+      "fact": "agenda/inflacion/2027-01-13",
+      "archiveOnly": true
+    },
+    {
+      "id": "agenda/inflacion/2027-01-13/SPY",
+      "asset": "SPY",
+      "date": "2027-01-13",
+      "cut": "2026-12-21",
+      "fact": "agenda/inflacion/2027-01-13",
+      "archiveOnly": true
+    }
+  ]
+}
